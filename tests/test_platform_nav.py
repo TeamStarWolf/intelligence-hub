@@ -144,9 +144,9 @@ class PlatformNavTest(unittest.TestCase):
         menu["items"][0]["menu"].append({"label": "Later", "href": "https://elsewhere.net/x", "pending": "not live"})
         self.assertTrue(any("not a TeamStarWolf property" in line for line in run(menu)), run(menu))
 
-    def test_a_plain_menu_over_fourteen_entries_fails(self):
+    def test_a_plain_menu_over_sixteen_entries_fails(self):
         menu = base()
-        menu["items"][0]["menu"] = [{"label": "E" + str(i), "href": "https://teamstarwolf.com/" + str(i)} for i in range(15)]
+        menu["items"][0]["menu"] = [{"label": "E" + str(i), "href": "https://teamstarwolf.com/" + str(i)} for i in range(17)]
         self.assertTrue(any("cap" in line for line in run(menu)), run(menu))
 
     def test_an_external_flag_outside_bookmarks_fails(self):
@@ -159,10 +159,15 @@ class PlatformNavTest(unittest.TestCase):
         menu["items"][0]["menu"][0]["href"] = "https://nvd.nist.gov/"
         self.assertTrue(any("not a TeamStarWolf property" in line for line in run(menu)), run(menu))
 
-    def test_a_source_field_outside_bookmarks_fails(self):
-        menu = base()
-        menu["items"][0]["source"] = {"repo": "x", "path": "y", "commit": "z"}
-        self.assertTrue(any("source field outside the Bookmarks item" in line for line in run(menu)), run(menu))
+    def test_a_source_field_is_accepted_anywhere_and_a_malformed_one_fails(self):
+        # Version 9 adds a source field to the Library and Intelligence Hub items, so a well-formed
+        # source outside Bookmarks is accepted; a malformed one is reported wherever it sits.
+        good = base()
+        good["items"][0]["source"] = {"repo": "x", "path": "y", "commit": "z"}
+        self.assertFalse(any("source" in line for line in run(good)), run(good))
+        bad = base()
+        bad["items"][0]["source"] = {"repo": "x", "path": "y"}
+        self.assertTrue(any("source has no commit" in line for line in run(bad)), run(bad))
 
     # --- the external-leaf rule (Bookmarks only) ---
     def test_an_outside_leaf_without_the_flag_fails(self):
@@ -282,6 +287,15 @@ class RenderBarTest(unittest.TestCase):
         out = check.render_bar(base())
         self.assertIn('id="tsw-bar-panel-home"', out)
         self.assertIn('id="tsw-bar-panel-github"', out)
+
+    def test_the_home_item_renders_the_wolf_insignia_not_a_text_label(self):
+        out = check.render_bar(base())
+        self.assertIn('aria-label="TeamStarWolf home"', out)
+        self.assertIn('class="tsw-bar__mark"', out)
+        self.assertIn('role="img" aria-label="TeamStarWolf wolf insignia"', out)
+        self.assertIn('<title>TeamStarWolf wolf insignia</title>', out)
+        self.assertIn('<use href="#wolf"/>', out)
+        self.assertNotIn('>Home</a>', out, "Home never falls back to a text label")
 
     def test_render_drops_a_pending_top_entry_but_keeps_its_live_sibling(self):
         menu = base()

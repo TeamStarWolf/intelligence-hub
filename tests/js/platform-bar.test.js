@@ -88,11 +88,26 @@ test("the static top-level links match the menu file, in order, and no pending a
   const { doc } = boot();
   const items = [...doc.querySelectorAll(".tsw-bar__item")];
   assert.deepEqual(items.map(li => li.dataset.tswItem), MENU.items.map(item => item.id));
+  // The #wolf symbol the Home mark points at is defined once on the page.
+  assert.ok(doc.querySelector('svg.defs symbol#wolf, symbol#wolf'), "the #wolf symbol is defined");
   for (const li of items) {
     const item = MENU.items.find(entry => entry.id === li.dataset.tswItem);
     const link = [...li.children].find(child => child.classList.contains("tsw-bar__link"));
     assert.equal(link.getAttribute("href"), item.href, item.id + " href");
-    assert.equal(link.textContent, item.label, item.id + " label");
+    if (item.id === "home") {
+      // Home is the brand mark: an aria-label name, no text label fallback, and the labelled insignia.
+      assert.equal(link.getAttribute("aria-label"), "TeamStarWolf home", "home accessible name");
+      const mark = link.querySelector("svg.tsw-bar__mark");
+      assert.ok(mark, "home renders the insignia, not a text label");
+      assert.equal(mark.getAttribute("role"), "img", "the mark is an image");
+      assert.equal(mark.getAttribute("aria-label"), "TeamStarWolf wolf insignia", "the mark is labelled");
+      const title = mark.querySelector("title");
+      assert.ok(title && title.textContent === "TeamStarWolf wolf insignia", "a title element with the same words");
+      const use = mark.querySelector("use");
+      assert.ok(use && (use.getAttribute("href") === "#wolf" || use.getAttribute("xlink:href") === "#wolf"), "a use pointing at #wolf");
+    } else {
+      assert.equal(link.textContent, item.label, item.id + " label");
+    }
   }
   // render_bar drops every entry marked "pending", so none reaches the static markup. This holds
   // whether or not the vendored file currently carries a pending entry (from version 7 it carries
@@ -122,7 +137,9 @@ test("every external Bookmarks leaf renders with the new-tab attributes, a hidde
   assert.ok(headers.length >= 42, "categories and subsections are present");
   for (const header of headers) {
     assert.ok(!header.classList.contains("tsw-bar__mlink--ext"), "a header is not external");
-    assert.ok(header.getAttribute("href").startsWith("https://github.com/TeamStarWolf/"), "a header is an internal link");
+    // Headers are internal TeamStarWolf links: Bookmarks categories point at the catalog repository,
+    // the Library and Hub folders (version 9) at their own sites.
+    assert.ok(/^https:\/\/(github\.com\/TeamStarWolf\/|library\.teamstarwolf\.com\/|teamstarwolf\.github\.io\/|teamstarwolf\.com\/)/.test(header.getAttribute("href")), "a header is an internal TeamStarWolf link: " + header.getAttribute("href"));
   }
 });
 
@@ -135,8 +152,9 @@ test("enhancing adds a caret per item and per nested parent, a Menu toggle, and 
   // link and gets none, so this counts panels rather than items.
   const panels = [...doc.querySelectorAll(".tsw-bar__panel")];
   assert.equal([...doc.querySelectorAll(".tsw-bar__disc")].length, panels.length, "one top caret per menu-bearing item");
-  // Categories (15) plus subsections (64) each carry a chevron.
-  assert.equal([...doc.querySelectorAll(".tsw-bar__mdisc")].length, 79, "a chevron per category and subsection");
+  // Every nested parent carries a chevron: Bookmarks (15 categories + 64 subsections), the Library
+  // folders (9) and the Intelligence Hub folders (2).
+  assert.equal([...doc.querySelectorAll(".tsw-bar__mdisc")].length, 90, "a chevron per category, subsection and folder");
   for (const link of doc.querySelectorAll(".tsw-bar__mlink")) assert.equal(link.getAttribute("tabindex"), "-1");
 
   const hub = MENU.items.find(item => item.id === "hub");
