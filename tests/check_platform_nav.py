@@ -46,7 +46,7 @@ COPY = ROOT / "site" / "platform-nav.json"
 INDEX = ROOT / "site" / "index.html"
 CANONICAL_DEFAULT = "https://teamstarwolf.com/platform-nav.json"
 TIMEOUT = 8
-MAX_ENTRIES = 14          # every menu outside the Bookmarks item
+MAX_ENTRIES = 16          # every menu outside the Bookmarks item (matches the Bookmarks cap)
 BOOKMARKS_MAX = 16        # a list inside the Bookmarks item (categories, subsections or leaves)
 EXTERNAL_MAX = 512        # an external leaf address
 BOOKMARKS_ID = "bookmarks"
@@ -301,10 +301,11 @@ def problems(raw):
         if item.get("id") in ids:
             found.append(where + " repeats an id")
         ids.add(item.get("id"))
-        if "source" in item and item.get("id") != BOOKMARKS_ID:
-            found.append(where + " carries a source field outside the Bookmarks item")
-        if item.get("id") == BOOKMARKS_ID:
+        # A generated tree (Bookmarks, and since version 9 Library and Intelligence Hub) records the
+        # commit it was built from in a source field; validate it wherever it appears.
+        if "source" in item:
             found += source_problems(item.get("source"), where)
+        if item.get("id") == BOOKMARKS_ID:
             found += bookmarks_entry_problems(item.get("menu"), where, level=1)
         else:
             found += plain_entry_problems(item.get("menu"), where, depth=1)
@@ -357,7 +358,14 @@ def render_bar(menu, indent="    "):
     for item in menu["items"]:
         shippable = [entry for entry in item.get("menu", []) if not entry.get("pending")]
         lines.append(pad(2) + '<li class="tsw-bar__item" data-tsw-item="' + escape(item["id"]) + '">')
-        lines.append(pad(3) + '<a class="tsw-bar__link" href="' + escape(item["href"]) + '" rel="noopener noreferrer">' + escape(item["label"]) + '</a>')
+        # Home is the brand mark: a link to the front page labelled "TeamStarWolf home", holding the
+        # labelled wolf insignia (defined once as the #wolf symbol on the page that carries the bar).
+        if item["id"] == "home":
+            mark = ('<svg class="tsw-bar__mark" viewBox="0 0 1181 633" role="img" aria-label="TeamStarWolf wolf insignia" focusable="false">'
+                    '<title>TeamStarWolf wolf insignia</title><use href="#wolf"/></svg>')
+            lines.append(pad(3) + '<a class="tsw-bar__link" href="' + escape(item["href"]) + '" rel="noopener noreferrer" aria-label="TeamStarWolf home">' + mark + '</a>')
+        else:
+            lines.append(pad(3) + '<a class="tsw-bar__link" href="' + escape(item["href"]) + '" rel="noopener noreferrer">' + escape(item["label"]) + '</a>')
         if shippable:
             lines.append(pad(3) + '<div class="tsw-bar__panel" id="tsw-bar-panel-' + escape(item["id"]) + '">')
             lines += render_list(shippable, 4, item["label"])

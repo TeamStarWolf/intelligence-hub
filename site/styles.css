@@ -181,6 +181,13 @@ button, input, select { font: inherit; color: inherit; }
 /* The wordmark is off by default; add tsw-bar--wordmark to the nav to show it before Home. */
 .tsw-bar__wordmark { display: none; align-items: center; padding: 0 12px; font-weight: 800; letter-spacing: -0.02em; color: var(--tsw-bar-fg-hover); text-decoration: none; white-space: nowrap; }
 .tsw-bar--wordmark .tsw-bar__wordmark { display: inline-flex; }
+/* The Home brand mark: the wolf insignia, defined once as the #wolf symbol on the page. The gradient
+   stops read the shared wolf colours; the defs holder is kept out of the layout. */
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.g-hi { stop-color: var(--tsw-wolf-hi); }
+.g-1 { stop-color: var(--tsw-wolf-1); }
+.g-2 { stop-color: var(--tsw-wolf-2); }
+.tsw-bar__mark { display: block; height: 24px; width: auto; opacity: 0.82; }
 .tsw-bar__item { position: relative; display: flex; align-items: stretch; flex: none; }
 .tsw-bar__link { display: inline-flex; align-items: center; padding: 0 8px; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--tsw-bar-fg); text-decoration: none; white-space: nowrap; }
 .tsw-bar__link:hover, .tsw-bar__link:focus-visible { color: var(--tsw-bar-fg-hover); }
