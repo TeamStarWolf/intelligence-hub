@@ -153,8 +153,8 @@ test("enhancing adds a caret per item and per nested parent, a Menu toggle, and 
   const panels = [...doc.querySelectorAll(".tsw-bar__panel")];
   assert.equal([...doc.querySelectorAll(".tsw-bar__disc")].length, panels.length, "one top caret per menu-bearing item");
   // Every nested parent carries a chevron: Bookmarks (15 categories + 64 subsections), the Library
-  // folders (9) and the Intelligence Hub folders (2).
-  assert.equal([...doc.querySelectorAll(".tsw-bar__mdisc")].length, 90, "a chevron per category, subsection and folder");
+  // folders (10, including Community from version 10) and the Intelligence Hub folders (2).
+  assert.equal([...doc.querySelectorAll(".tsw-bar__mdisc")].length, 91, "a chevron per category, subsection and folder");
   for (const link of doc.querySelectorAll(".tsw-bar__mlink")) assert.equal(link.getAttribute("tabindex"), "-1");
 
   const hub = MENU.items.find(item => item.id === "hub");
