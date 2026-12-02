@@ -16,6 +16,7 @@ from intelligence_hub import site
 sys.path.insert(0, str(support.ROOT / "tests"))
 import check_contrast  # noqa: E402
 import check_font_size  # noqa: E402
+import check_style_tokens  # noqa: E402
 
 SITE = support.ROOT / "site"
 NODE = shutil.which("node")
@@ -268,11 +269,37 @@ class FontFloorTest(unittest.TestCase):
     def test_a_small_size_is_caught(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
-            for value in ("font-size: 11px", "font-size: .7rem", "font: 600 0.6875rem/1 x", "font-size: x-small", "--text-tiny: 10px"):
+            for value in ("font-size: 11px", "font-size: .7rem", "font: 600 0.6875rem/1 x", "font-size: x-small", "--t-tiny: 10px"):
                 (target / "styles.css").write_text(".a { " + value + "; }\n", encoding="utf-8")
                 self.assertTrue(check_font_size.problems(target), value)
             (target / "styles.css").write_text(".a { font-size: 12px; } .b { font-size: .75rem; }\n", encoding="utf-8")
             self.assertEqual(check_font_size.problems(target), [])
+
+
+class StyleTokenTest(unittest.TestCase):
+    def test_every_size_is_a_scale_step_and_every_colour_is_a_token(self):
+        self.assertEqual(check_style_tokens.problems(), [])
+
+    def test_a_drift_is_caught(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            for value in ("font-size: 15px", "font-size: var(--text-sm)", "font-size: large",
+                          "color: #ff0000", "border-color: red", "background: rgb(1, 2, 3)",
+                          "background: rgba(1, 2, 3, 0.5)", "color: hsl(120, 50%, 50%)",
+                          "outline-color: hsla(0, 0%, 0%, 1)",
+                          "font-size: clamp(28px, 1.2rem + 2.2vw, var(--t-36))"):
+                (target / "styles.css").write_text(".a { " + value + "; }\n", encoding="utf-8")
+                self.assertTrue(check_style_tokens.problems(target), value)
+            # A scale token, a responsive clamp between two scale steps, a colour token, a composed
+            # token and the wall-mode root scale all pass, and the vendored platform bar (a .tsw-bar
+            # rule) is out of scope even with a raw size.
+            clean = (".a { font-size: var(--t-16); color: var(--tsw-link);"
+                     " border-color: color-mix(in srgb, currentColor 30%, transparent); }\n"
+                     ".b { font-size: clamp(var(--t-28), 1.2rem + 2.2vw, var(--t-36)); }\n"
+                     'html[data-wall="1"] { font-size: 125%; }\n'
+                     ".tsw-bar__link { font-size: 13px; color: var(--tsw-bar-fg); }\n")
+            (target / "styles.css").write_text(clean, encoding="utf-8")
+            self.assertEqual(check_style_tokens.problems(target), [])
 
 
 class WallModeTest(unittest.TestCase):
@@ -281,7 +308,7 @@ class WallModeTest(unittest.TestCase):
         css = (support.ROOT / "site" / "styles.css").read_text(encoding="utf-8")
         self.assertIn('html[data-wall="1"] { font-size: 125%; }', css)
         self.assertNotRegex(css, r'html\[data-wall="1"\] body \{[^}]*font-size')
-        for token in ("--text-xs", "--text-sm", "--text-md", "--text-lg", "--text-xl"):
+        for token in ("--t-12", "--t-13", "--t-14", "--t-16", "--t-18", "--t-22", "--t-28", "--t-36"):
             self.assertRegex(css, token + r": [0-9.]+rem;", token + " is a rem token")
 
 

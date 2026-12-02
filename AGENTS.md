@@ -96,6 +96,9 @@ coding agent that changes this repository.
   # 12 px type floor
   python -I tests/check_font_size.py
 
+  # Theme tokens: every font size is a --t-* step and every colour is a token
+  python -I tests/check_style_tokens.py
+
   # Em-dash lint outside reports/
   python -I tests/check_em_dash.py
 
