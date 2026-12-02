@@ -155,10 +155,9 @@ button, input, select { font: inherit; color: inherit; }
 .skip-link { position: absolute; left: 16px; top: -48px; background: var(--tsw-btn-bg); color: var(--tsw-btn-fg); padding: 8px 12px; border-radius: 6px; z-index: 20; }
 .skip-link:focus { top: 8px; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--tsw-heading); text-decoration: none; min-height: 44px; min-width: 0; }
-/* The insignia is 1760 by 940, so a 32 px tall mark is 60 px wide. */
-.brand img { flex: none; width: 60px; height: 32px; }
-.brand-name { font-weight: 800; letter-spacing: -0.02em; }
-.brand-product { color: var(--tsw-text-muted); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The platform bar above already carries the wolf insignia and the TeamStarWolf wordmark, so the
+   masthead drops them and keeps only the product name, which now reads as the masthead title. */
+.brand-product { color: var(--tsw-heading); font-weight: 800; letter-spacing: -0.02em; font-size: var(--text-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-actions { margin-left: auto; display: flex; gap: 8px; flex: none; }
 .bar-button { min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--tsw-border-strong); background: var(--tsw-surface-2); color: var(--tsw-text); cursor: pointer; font-size: var(--text-sm); transition: border-color 160ms ease, transform 160ms ease; }
 .bar-actions a.bar-button { display: inline-flex; align-items: center; text-decoration: none; }
