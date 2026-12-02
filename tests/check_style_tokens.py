@@ -12,8 +12,10 @@ and the other CSS colour functions, with any numeric arguments) are caught when 
 rule, not only hex.
 
 Allow-list (rule R1 and R2 keep the allow-list in the check's own file):
-  - Sizes: the eight --t-* steps below, plus the wall-mode root scale `font-size: 125%` on
-    `html[data-wall="1"]`, which raises the root so every rem token follows it.
+  - Sizes: the eight --t-* steps below, a responsive `clamp(var(--t-A), <fluid>, var(--t-B))` whose
+    lower and upper bounds are scale steps (a heading stepping down a step on a phone), plus the
+    wall-mode root scale `font-size: 125%` on `html[data-wall="1"]`, which raises the root so every
+    rem token follows it.
   - Colours: every colour in a rule is a var(--tsw-*) token, so nothing raw is allowed in a rule.
     The tokens that go beyond the reference palette are the data/severity colours (--tsw-red,
     --tsw-red-text, --tsw-green, --tsw-amber-text: exploitation and service-health indicators) and
@@ -65,12 +67,37 @@ NAMED = re.compile(
 INHERITED = {"inherit", "initial", "unset", "revert", "revert-layer"}
 
 
+def _split_top(text):
+    """Split on commas that are not inside parentheses (clamp()/min()/max() arguments)."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+    parts.append(text[start:])
+    return parts
+
+
 def _size_problem(value):
     """The size half of a font-size or font-shorthand value, before any /line-height."""
     size_part = value.split("/")[0]
     norm = size_part.strip().lower()
     if norm in INHERITED or norm == "":
         return None
+    # A responsive clamp is allowed when its lower and upper bounds are --t-* scale steps; the middle
+    # (fluid) term is the interpolation, as the reference build steps a title down a step on a phone.
+    clamp = re.match(r"clamp\((.*)\)\s*$", size_part.strip(), re.S)
+    if clamp:
+        args = _split_top(clamp.group(1))
+        if len(args) == 3:
+            bounds = [re.fullmatch(r"\s*var\(\s*(--t-[\w-]+)\s*\)\s*", args[i]) for i in (0, 2)]
+            if all(match and match.group(1) in SCALE for match in bounds):
+                return None
+        return "clamp bounds must be --t-* scale steps"
     used = VAR.findall(size_part)
     if SIZE_UNIT.search(size_part):
         return "raw size (not a --t-* step)"

@@ -158,6 +158,13 @@ p a, td a, dd a, .prose a { text-decoration: underline; text-decoration-color: c
 p a:hover, td a:hover, dd a:hover, .prose a:hover { text-decoration-color: var(--tsw-link); }
 :focus-visible { outline: 3px solid var(--tsw-focus); outline-offset: 2px; }
 h1, h2, h3 { color: var(--tsw-heading); line-height: 1.25; letter-spacing: -0.02em; }
+/* Every heading is on the scale by role even without a class, so an unclassed heading (a Patch Tuesday
+   vendor h3, the visually hidden Explorer h1) is never left at a browser-default size. The page title
+   and the section heading step down one step on a phone, with a clamp between two scale steps as the
+   reference build does: 36<->28 for the title, 28<->22 for the section heading. */
+h1 { font-size: clamp(var(--t-28), 1.2rem + 2.2vw, var(--t-36)); }
+h2 { font-size: clamp(var(--t-22), 1rem + 1.6vw, var(--t-28)); }
+h3 { font-size: var(--t-22); }
 button, input, select { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .muted { color: var(--tsw-text-muted); }
@@ -372,13 +379,15 @@ a.chip:hover { border-color: var(--tsw-link); color: var(--tsw-chip-fg); }
 .pager-status { color: var(--tsw-text-muted); font-size: var(--t-14); font-variant-numeric: tabular-nums; }
 
 /* Other views. */
-.view-title { font-size: var(--t-36); font-weight: 700; margin: 4px 0 8px; }
+/* The view title is the page-title h1; its size and phone step-down come from the base h1 rule. */
+.view-title { font-weight: 700; margin: 4px 0 8px; }
 .view-intro, .view-lead { color: var(--tsw-text-muted); margin: 0 0 14px; max-width: 72ch; }
 .view-lead { font-size: var(--t-18); color: var(--tsw-text); }
 .view-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 .view-controls .search-input { flex: 1 1 260px; }
 .panel { margin: 18px 0; padding: 14px; border: 1px solid var(--tsw-border); border-radius: 10px; background: var(--tsw-surface); box-shadow: inset 0 1px 0 var(--tsw-tint); }
-.panel-title { margin: 0 0 8px; font-size: var(--t-28); font-weight: 700; }
+/* The panel title is a section-heading h2; its size and phone step-down come from the base h2 rule. */
+.panel-title { margin: 0 0 8px; font-weight: 700; }
 .panel p { max-width: 80ch; }
 .more { margin: 8px 0 0; }
 .more-link { font-size: var(--t-14); }
@@ -451,7 +460,8 @@ a.chip:hover { border-color: var(--tsw-link); color: var(--tsw-chip-fg); }
 .status-words { font-size: var(--t-14); }
 .status-basis { font-size: var(--t-12); color: var(--tsw-text-muted); }
 .status-open, .status-door { font-size: var(--t-14); }
-.status-subtitle { margin: 14px 0 4px; font-size: var(--t-16); }
+/* Service health group titles take the card/minor-title role from the scale (18/600), not the h3 default. */
+.status-subtitle { margin: 14px 0 4px; font-size: var(--t-18); font-weight: 600; }
 .status-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .status-ok { color: var(--tsw-chip-fg); }
 .status-minor { color: var(--tsw-amber-text); }

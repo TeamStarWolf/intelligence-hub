@@ -286,13 +286,16 @@ class StyleTokenTest(unittest.TestCase):
             for value in ("font-size: 15px", "font-size: var(--text-sm)", "font-size: large",
                           "color: #ff0000", "border-color: red", "background: rgb(1, 2, 3)",
                           "background: rgba(1, 2, 3, 0.5)", "color: hsl(120, 50%, 50%)",
-                          "outline-color: hsla(0, 0%, 0%, 1)"):
+                          "outline-color: hsla(0, 0%, 0%, 1)",
+                          "font-size: clamp(28px, 1.2rem + 2.2vw, var(--t-36))"):
                 (target / "styles.css").write_text(".a { " + value + "; }\n", encoding="utf-8")
                 self.assertTrue(check_style_tokens.problems(target), value)
-            # A scale token, a colour token, a composed token and the wall-mode root scale all pass,
-            # and the vendored platform bar (a .tsw-bar rule) is out of scope even with a raw size.
+            # A scale token, a responsive clamp between two scale steps, a colour token, a composed
+            # token and the wall-mode root scale all pass, and the vendored platform bar (a .tsw-bar
+            # rule) is out of scope even with a raw size.
             clean = (".a { font-size: var(--t-16); color: var(--tsw-link);"
                      " border-color: color-mix(in srgb, currentColor 30%, transparent); }\n"
+                     ".b { font-size: clamp(var(--t-28), 1.2rem + 2.2vw, var(--t-36)); }\n"
                      'html[data-wall="1"] { font-size: 125%; }\n'
                      ".tsw-bar__link { font-size: 13px; color: var(--tsw-bar-fg); }\n")
             (target / "styles.css").write_text(clean, encoding="utf-8")
