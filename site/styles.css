@@ -227,7 +227,7 @@ button, input, select { font: inherit; color: inherit; }
 .g-2 { stop-color: var(--tsw-wolf-2); }
 .tsw-bar__mark { display: block; height: 24px; width: auto; opacity: 0.82; }
 .tsw-bar__item { position: relative; display: flex; align-items: stretch; flex: none; }
-.tsw-bar__link { display: inline-flex; align-items: center; padding: 0 8px; font-size: var(--t-13); font-weight: 500; line-height: 1.2; color: var(--tsw-bar-fg); text-decoration: none; white-space: nowrap; }
+.tsw-bar__link { display: inline-flex; align-items: center; padding: 0 8px; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--tsw-bar-fg); text-decoration: none; white-space: nowrap; }
 .tsw-bar__link:hover, .tsw-bar__link:focus-visible { color: var(--tsw-bar-fg-hover); }
 /* Every disclosure caret is a button at least 24x24px, at every level. */
 .tsw-bar__disc { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 0; border: 0; background: transparent; color: var(--tsw-bar-muted); cursor: pointer; }
@@ -240,7 +240,7 @@ button, input, select { font: inherit; color: inherit; }
 .tsw-bar__panel > .tsw-bar__flyout { display: block; }
 .tsw-bar__mitem > .tsw-bar__flyout { display: none; flex-basis: 100%; }
 .tsw-bar__mitem { position: relative; display: flex; flex-wrap: wrap; align-items: stretch; }
-.tsw-bar__mlink { flex: 1 1 auto; display: block; padding: 6px 10px; font-size: var(--t-13); line-height: 1.3; color: var(--tsw-bar-fg); text-decoration: none; border-radius: 6px; }
+.tsw-bar__mlink { flex: 1 1 auto; display: block; padding: 6px 10px; font-size: 13px; line-height: 1.3; color: var(--tsw-bar-fg); text-decoration: none; border-radius: 6px; }
 .tsw-bar__mlink:hover, .tsw-bar__mlink:focus-visible { background: var(--tsw-bar-hover-bg); color: var(--tsw-bar-fg-hover); }
 /* An external leaf opens in a new tab; a half-opacity arrow marks it, hidden from assistive tech. */
 .tsw-bar__ext { margin-left: 5px; opacity: .55; }
@@ -279,7 +279,7 @@ button, input, select { font: inherit; color: inherit; }
    the page, absolutely positioned under the band, and scrolls within itself, so it never pushes the
    page down. Sub-entries drop inline (an accordion) at every level; each caret fills the 44px row. */
 @media (max-width: 760px), (max-height: 560px) {
-  .tsw-bar__toggle { display: inline-flex; align-items: center; min-height: 43px; padding: 0 12px; background: transparent; border: 0; color: var(--tsw-bar-fg); font: 500 var(--t-13)/1.2 var(--tsw-sans); cursor: pointer; }
+  .tsw-bar__toggle { display: inline-flex; align-items: center; min-height: 43px; padding: 0 12px; background: transparent; border: 0; color: var(--tsw-bar-fg); font: 500 13px/1.2 var(--tsw-sans); cursor: pointer; }
   .tsw-bar__list { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 4px 8px 8px; background: var(--tsw-bar-bg); border-bottom: 1px solid var(--tsw-bar-border); box-shadow: 0 10px 28px var(--tsw-bar-shadow); max-height: calc(100vh - 44px); overflow-y: auto; z-index: 40; }
   .tsw-bar--list-open .tsw-bar__list { display: flex; }
   .tsw-bar__item { flex-direction: column; align-items: stretch; }

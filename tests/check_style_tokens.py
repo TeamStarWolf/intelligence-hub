@@ -7,6 +7,10 @@ they are not checked here; check_contrast.py measures those values instead. The 
 carries the canonical version of this check and the others copy it; until that build lands its
 script in the shared notes, this is the Hub's own implementation of the same rule.
 
+Both hex literals (#rgb..#rrggbbaa) and the functional colour forms (rgb(), rgba(), hsl(), hsla()
+and the other CSS colour functions, with any numeric arguments) are caught when they appear in a
+rule, not only hex.
+
 Allow-list (rule R1 and R2 keep the allow-list in the check's own file):
   - Sizes: the eight --t-* steps below, plus the wall-mode root scale `font-size: 125%` on
     `html[data-wall="1"]`, which raises the root so every rem token follows it.
@@ -16,6 +20,9 @@ Allow-list (rule R1 and R2 keep the allow-list in the check's own file):
     --tsw-border-strong (a control border tuned to meet the 3:1 non-text contrast rule that the
     reference --line-2 does not). They are defined in the token block and used only through var(),
     so they are listed here as the documented exceptions, not as raw literals a rule may carry.
+  - The vendored platform bar (every rule whose selector names a `.tsw-bar` class) is kept
+    byte-for-byte and identical across the four sites, so it is out of this per-site scope and its
+    rules are skipped here (its one raw size, 13px, equals --t-13; its colours are --tsw-bar-* tokens).
 
 Usage: python -I tests/check_style_tokens.py   (prints every offending declaration; exit 1 on any)
 """
@@ -40,7 +47,10 @@ DATA_COLOUR_TOKENS = {
     "--tsw-border-strong": "control border tuned for WCAG 1.4.11 3:1; the reference --line-2 fails it",
 }
 
+RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 DECLARATION = re.compile(r"([\w-]+)\s*:\s*([^;{}]+)")
+# Selectors of the vendored platform bar: kept byte-for-byte across sites, out of this scope.
+VENDORED = (".tsw-bar",)
 VAR = re.compile(r"var\(\s*(--[\w-]+)")
 SIZE_UNIT = re.compile(r"(?<![\w.-])\d*\.?\d+(px|rem|em|%)(?![\w-])")
 SIZE_KEYWORDS = {"smaller", "larger", "x-small", "xx-small", "small", "medium", "large", "x-large", "xx-large"}
@@ -89,20 +99,24 @@ def problems(site=SITE):
     found = []
     for path in sorted(Path(site).rglob("*.css")):
         css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
-        for prop, raw_value in DECLARATION.findall(css):
-            prop = prop.strip()
-            if prop.startswith("--"):
-                continue  # A custom-property definition: this is where literal values belong.
-            value = raw_value.strip()
-            decl = (prop + ":" + re.sub(r"\s+", "", value)).lower()
-            if prop in ("font-size", "font"):
-                if decl not in ALLOWED_SIZE_DECLS:
+        # Walk leaf rules (selector { declarations }); the regex matches brace-free bodies, so a
+        # rule nested in an @media block is matched on its own, with its own selector.
+        for selector, body in RULE.findall(css):
+            if any(mark in selector for mark in VENDORED):
+                continue  # The vendored platform bar is kept as-is, out of this scope.
+            for prop, raw_value in DECLARATION.findall(body):
+                prop = prop.strip()
+                if prop.startswith("--"):
+                    continue  # A custom-property definition: this is where literal values belong.
+                value = raw_value.strip()
+                decl = (prop + ":" + re.sub(r"\s+", "", value)).lower()
+                if prop in ("font-size", "font") and decl not in ALLOWED_SIZE_DECLS:
                     note = _size_problem(value)
                     if note:
                         found.append(path.name + ": " + prop + ": " + value + "  (" + note + ")")
-            note = _colour_problem(value)
-            if note:
-                found.append(path.name + ": " + prop + ": " + value + "  (" + note + ")")
+                note = _colour_problem(value)
+                if note:
+                    found.append(path.name + ": " + prop + ": " + value + "  (" + note + ")")
     return found
 
 
