@@ -264,13 +264,9 @@ export function createApp(env) {
     el("#sidebar-toggle").addEventListener("click", () => setSidebar(!sidebarOpen()));
     el("#sidebar-close").addEventListener("click", () => { setSidebar(false); el("#sidebar-toggle").focus(); });
     doc.addEventListener("keydown", event => { if (event.key === "Escape" && sidebarOpen() && !el("#record-dialog").open && !el("#cve-dialog").open) { setSidebar(false); el("#sidebar-toggle").focus(); } });
-    // "/" jumps to the search box on the list views, as many search UIs do. It never fires while the
-    // reader is typing in a field or a dialog is open, so it does not steal the key from any input.
-    doc.addEventListener("keydown", event => {
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-      const active = doc.activeElement;
-      const tag = active && active.localName;
-      if (tag === "input" || tag === "textarea" || tag === "select" || (active && active.isContentEditable)) return;
+    // Focus the Explorer search box where the current view has one, consuming the key so it is not
+    // also typed. Shared by the "/" and Ctrl/Cmd+K shortcuts; does nothing in a dialog or off a list.
+    function focusSearch(event) {
       if (el("#record-dialog").open || el("#cve-dialog").open) return;
       if (!Object.hasOwn(LIST_VIEWS, route.view)) return;
       const search = el("#q");
@@ -278,6 +274,21 @@ export function createApp(env) {
       event.preventDefault();
       search.focus();
       if (typeof search.select === "function") search.select();
+    }
+    // "/" jumps to the search box on the list views, as many search UIs do. It never fires while the
+    // reader is typing in a field or a dialog is open, so it does not steal the key from any input.
+    doc.addEventListener("keydown", event => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const active = doc.activeElement;
+      const tag = active && active.localName;
+      if (tag === "input" || tag === "textarea" || tag === "select" || (active && active.isContentEditable)) return;
+      focusSearch(event);
+    });
+    // Ctrl or Cmd with K is the command-bar key and reaches the search from anywhere, including while
+    // another field has focus: a modifier combo is not a character, so it steals nothing by firing.
+    doc.addEventListener("keydown", event => {
+      if ((event.key !== "k" && event.key !== "K") || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      focusSearch(event);
     });
     doc.addEventListener("visibilitychange", () => { if (!doc.hidden && now() - lastPoll >= pollInterval) poll(); });
     pollTimer = every(() => { if (now() - lastPoll >= pollInterval - 1000) poll(); }, pollInterval);

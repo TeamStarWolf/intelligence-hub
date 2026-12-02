@@ -277,7 +277,7 @@ test("the / key jumps to the search box on a list view, but never while typing, 
   const { doc } = await boot({ hash: "#/explore" });
   const search = doc.querySelector("#q");
   assert.equal(doc.querySelector(".search-kbd").textContent, "/", "a visible / hint renders in the search field");
-  assert.equal(search.getAttribute("aria-keyshortcuts"), "/", "the search box advertises its shortcut to assistive tech");
+  assert.equal(search.getAttribute("aria-keyshortcuts"), "/ Control+K Meta+K", "the search box advertises its shortcuts to assistive tech");
   // Nothing focused: / focuses search and is consumed so it is not also typed.
   let prevented = false;
   doc.dispatchEvent({ type: "keydown", key: "/", preventDefault() { prevented = true; } });
@@ -300,6 +300,36 @@ test("the / key does nothing on a view without a search box", async () => {
   let prevented = false;
   doc.dispatchEvent({ type: "keydown", key: "/", preventDefault() { prevented = true; } });
   assert.equal(prevented, false, "/ is not consumed off a list view");
+  assert.equal(doc.activeElement, before, "focus is unchanged");
+});
+
+test("Ctrl or Cmd with K focuses the Explorer search, from anywhere, and plain k is left alone", async () => {
+  const { doc } = await boot({ hash: "#/explore" });
+  const search = doc.querySelector("#q");
+  // From the page body: Cmd+K focuses the search and is consumed.
+  doc.activeElement = doc.querySelector("#main");
+  let prevented = false;
+  doc.dispatchEvent({ type: "keydown", key: "k", metaKey: true, preventDefault() { prevented = true; } });
+  assert.equal(doc.activeElement, search, "Cmd+K focuses the search box");
+  assert.equal(prevented, true, "the key is consumed");
+  // Ctrl+K (and capital K) does the same, including while another field has focus.
+  doc.activeElement = doc.querySelector("#main");
+  prevented = false;
+  doc.dispatchEvent({ type: "keydown", key: "K", ctrlKey: true, preventDefault() { prevented = true; } });
+  assert.equal(doc.activeElement, search, "Ctrl+K focuses the search box too");
+  assert.equal(prevented, true, "the key is consumed");
+  // Plain k with no modifier is left to be typed.
+  prevented = false;
+  doc.dispatchEvent({ type: "keydown", key: "k", preventDefault() { prevented = true; } });
+  assert.equal(prevented, false, "plain k is not hijacked");
+});
+
+test("Ctrl or Cmd with K does nothing on a view without a search box", async () => {
+  const { doc } = await boot({ hash: "#/status" });
+  const before = doc.activeElement;
+  let prevented = false;
+  doc.dispatchEvent({ type: "keydown", key: "k", metaKey: true, preventDefault() { prevented = true; } });
+  assert.equal(prevented, false, "with no search box the key is left for the browser");
   assert.equal(doc.activeElement, before, "focus is unchanged");
 });
 
@@ -625,7 +655,8 @@ test("the theme follows the system until a reader picks one, and the pick surviv
   const saved = storage();
   initTheme({ doc, win, storage: saved, button });
   assert.equal(doc.documentElement.getAttribute("data-theme"), null, "no pick: styles.css follows prefers-color-scheme");
-  assert.equal(button.textContent, "Light");
+  assert.equal(button.getAttribute("aria-label"), "Switch to the light theme", "the icon control carries its action in aria-label, not a visible status word");
+  assert.ok(!/light|dark|theme/i.test(button.textContent), "the control shows no visible word that could read as a status");
   button.dispatchEvent({ type: "click" });
   assert.equal(doc.documentElement.getAttribute("data-theme"), "light");
   assert.equal(saved.getItem(THEME_KEY), "light");
@@ -875,18 +906,17 @@ test("the theme button follows a system scheme change until a reader picks a the
   win.matchMedia = () => query;
   const button = doc.querySelector("#theme-toggle");
   initTheme({ doc, win, storage: storage(), button });
-  assert.equal(button.textContent, "Light", "a dark system scheme offers the light theme");
+  assert.equal(button.getAttribute("aria-label"), "Switch to the light theme", "a dark system scheme offers the light theme");
   query.matches = true;
   listeners.forEach(handler => handler({ matches: true }));
-  assert.equal(button.textContent, "Dark", "after the system turns light the button offers dark");
-  assert.equal(button.getAttribute("aria-label"), "Switch to the dark theme");
+  assert.equal(button.getAttribute("aria-label"), "Switch to the dark theme", "after the system turns light the button offers dark");
   button.dispatchEvent({ type: "click" });
   assert.equal(doc.documentElement.getAttribute("data-theme"), "dark");
   query.matches = false;
   listeners.forEach(handler => handler({ matches: false }));
-  assert.equal(button.textContent, "Light", "a reader's pick is not relabelled by the system scheme");
+  assert.equal(button.getAttribute("aria-label"), "Switch to the light theme", "a reader's pick is not relabelled by the system scheme");
   const blocked = page();
   blocked.win.matchMedia = () => { throw new Error("blocked"); };
   initTheme({ doc: blocked.doc, win: blocked.win, storage: storage(), button: blocked.doc.querySelector("#theme-toggle") });
-  assert.equal(blocked.doc.querySelector("#theme-toggle").textContent, "Light");
+  assert.equal(blocked.doc.querySelector("#theme-toggle").getAttribute("aria-label"), "Switch to the light theme");
 });

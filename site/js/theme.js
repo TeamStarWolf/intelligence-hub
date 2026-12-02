@@ -17,9 +17,10 @@ export function currentTheme(doc, win) {
   return chosen === "light" || chosen === "dark" ? chosen : systemTheme(win);
 }
 
+// The control is an icon button: its meaning lives in aria-label, never a visible word that could
+// read as a status. The label names the theme a click switches TO.
 function label(button, theme) {
   const next = theme === "light" ? "dark" : "light";
-  button.textContent = next === "light" ? "Light" : "Dark";
   button.setAttribute("aria-label", "Switch to the " + next + " theme");
 }
 

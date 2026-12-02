@@ -1,6 +1,6 @@
 """Fail when any font size in the site's stylesheet or scripts is under 12 px.
 
-Every font-size and font shorthand in site/*.css is resolved through the --text-* tokens and
+Every font-size and font shorthand in site/*.css is resolved through the --t-* scale tokens and
 read with a 16 px root: px values must be at least 12, rem, em and percentage values at least
 0.75rem, 0.75em and 75%, and the keywords smaller, x-small and xx-small are refused. Scripts
 under site/ may not set a font size at all. The root font size is not pinned, so a reader's
@@ -16,7 +16,7 @@ SITE = Path(__file__).resolve().parent.parent / "site"
 FLOOR_PX = 12
 ROOT_PX = 16
 DECLARATION = re.compile(r"(?<![\w-])(font-size|font)\s*:\s*([^;}]+)")
-TOKEN = re.compile(r"(--text-[\w-]+)\s*:\s*([^;]+);")
+TOKEN = re.compile(r"(--t-[\w-]+)\s*:\s*([^;]+);")
 SIZE = re.compile(r"(?<![\w.-])(\d*\.?\d+)(px|rem|em|%)(?![\w-])")
 KEYWORDS = {"smaller", "x-small", "xx-small"}
 
@@ -39,7 +39,7 @@ def problems(site=SITE):
             if re.match(r"\s*--", line):
                 continue
             for prop, value in DECLARATION.findall(line):
-                resolved = re.sub(r"var\((--text-[\w-]+)\)", lambda match: tokens.get(match[1], match[0]), value)
+                resolved = re.sub(r"var\((--t-[\w-]+)\)", lambda match: tokens.get(match[1], match[0]), value)
                 if prop == "font":
                     # Only the size before an optional /line-height counts in the shorthand.
                     resolved = re.split(r"/", resolved)[0]

@@ -83,6 +83,8 @@ jobs:
         run: python -I tests/check_contrast.py
       - name: 12 px type floor
         run: python -I tests/check_font_size.py
+      - name: Theme tokens, every size a --t-* step and every colour a token
+        run: python -I tests/check_style_tokens.py
       - name: Em-dash lint outside reports/
         run: python -I tests/check_em_dash.py
       - name: Platform menu copy is valid ASCII with the agreed shape
