@@ -162,9 +162,9 @@ h1, h2, h3 { color: var(--tsw-heading); line-height: 1.25; letter-spacing: -0.02
    vendor h3, the visually hidden Explorer h1) is never left at a browser-default size. The page title
    and the section heading step down one step on a phone, with a clamp between two scale steps as the
    reference build does: 36<->28 for the title, 28<->22 for the section heading. */
-h1 { font-size: clamp(var(--t-28), 1.2rem + 2.2vw, var(--t-36)); }
+h1 { font-size: clamp(var(--t-28), 1.2rem + 1.8vw, var(--t-36)); }
 h2 { font-size: clamp(var(--t-22), 1rem + 1.6vw, var(--t-28)); }
-h3 { font-size: var(--t-22); }
+h3 { font-size: var(--t-22); font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .muted { color: var(--tsw-text-muted); }
