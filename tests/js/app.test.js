@@ -778,6 +778,30 @@ test("a transient failure on the first index read is retried silently before the
   assert.ok(view.doc.querySelector("#results li"), "the app loaded and rendered after the retries");
 });
 
+test("at the platform-bar collapse width the masthead keeps an identity and the title cannot truncate", () => {
+  // node --test has no layout engine, so this cannot measure rendered truncation at a pixel width.
+  // Instead it pins the responsive CSS and markup contract that prevents the phone-width regression
+  // (the "Intelligence Hub" title truncating while the collapsed platform bar hides its own Home
+  // mark): the masthead must carry the wolf mark element, hide it at desktop, and at the exact
+  // breakpoint where the platform bar collapses (its own min-width: 761px / min-height: 561px rule)
+  // both reveal the mark again and wrap the action buttons below the brand so the title keeps its
+  // whole line. If the wrap or the mark reveal is dropped, this fails.
+  const html = readFileSync(ROOT + "site/index.html", "utf8");
+  const brand = html.match(/<a class="brand"[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(brand, "index.html has the masthead .brand link");
+  assert.match(brand[1], /class="brand-mark"/, "the masthead carries the wolf mark element");
+  assert.match(brand[1], /class="brand-product"[^>]*>Intelligence Hub</, "the masthead keeps the Intelligence Hub title");
+  assert.ok(!/class="brand-name"/.test(brand[1]), "the TeamStarWolf wordmark is not reintroduced in the masthead");
+
+  const css = readFileSync(ROOT + "site/styles.css", "utf8");
+  assert.match(css, /\.brand-mark \{[^}]*display:\s*none/, "the wolf mark is hidden by default (desktop, where the platform bar shows its own)");
+  const mqIdx = css.indexOf("@media (max-width: 760px), (max-height: 560px)");
+  assert.ok(mqIdx > -1, "the masthead has the collapse-width media query that matches the platform bar's own breakpoint");
+  const atCollapse = css.slice(mqIdx);
+  assert.match(atCollapse, /\.brand-mark \{[^}]*display:\s*block/, "the wolf mark returns where the platform bar collapses, so an identity stays on screen");
+  assert.match(atCollapse, /\.bar-main \{[^}]*flex-wrap:\s*wrap/, "the masthead wraps the buttons below the brand so the title is never squeezed into truncation");
+});
+
 test("the notice is a toast fixed above the results, after them in the DOM, and dismissable", async () => {
   const css = readFileSync(ROOT + "site/styles.css", "utf8");
   const rule = css.match(/\n\.toast \{([^}]*)\}/);

@@ -155,15 +155,29 @@ button, input, select { font: inherit; color: inherit; }
 .skip-link { position: absolute; left: 16px; top: -48px; background: var(--tsw-btn-bg); color: var(--tsw-btn-fg); padding: 8px 12px; border-radius: 6px; z-index: 20; }
 .skip-link:focus { top: 8px; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--tsw-heading); text-decoration: none; min-height: 44px; min-width: 0; }
-/* The insignia is 1760 by 940, so a 32 px tall mark is 60 px wide. */
-.brand img { flex: none; width: 60px; height: 32px; }
-.brand-name { font-weight: 800; letter-spacing: -0.02em; }
-.brand-product { color: var(--tsw-text-muted); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* At desktop width the platform bar above carries the wolf insignia and the TeamStarWolf wordmark,
+   so the masthead drops them and keeps only the product name, which reads as the masthead title.
+   The wolf mark (.brand-mark) is hidden here and only comes back at the width where the platform
+   bar collapses and its own Home mark leaves the screen (see the media query below); the
+   TeamStarWolf wordmark never returns. */
+.brand-mark { display: none; flex: none; height: 24px; width: auto; }
+.brand-product { color: var(--tsw-heading); font-weight: 800; letter-spacing: -0.02em; font-size: var(--text-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-actions { margin-left: auto; display: flex; gap: 8px; flex: none; }
 .bar-button { min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--tsw-border-strong); background: var(--tsw-surface-2); color: var(--tsw-text); cursor: pointer; font-size: var(--text-sm); transition: border-color 160ms ease, transform 160ms ease; }
 .bar-actions a.bar-button { display: inline-flex; align-items: center; text-decoration: none; }
 .bar-button:hover { border-color: var(--tsw-link); transform: translateY(-1px); }
 .bar-button[aria-expanded="true"] { border-color: var(--tsw-focus); }
+
+/* Where the platform bar collapses to its Menu button (the same breakpoint as its own
+   min-width: 761px / min-height: 561px rule), its Home mark leaves the screen, so the masthead
+   brings the wolf mark back beside the title to keep an identity visible. At the same time the
+   action buttons wrap below the brand, and among themselves, so the title keeps the full width of
+   its line and is never truncated and the row never scrolls sideways. */
+@media (max-width: 760px), (max-height: 560px) {
+  .brand-mark { display: block; }
+  .bar-main { flex-wrap: wrap; }
+  .bar-actions { flex-wrap: wrap; justify-content: flex-end; }
+}
 
 /* Platform bar: the one cross-site menu, slim and menu-only, above the Hub's own brand bar. Its
    classes are its own (tsw-bar__*) and its colours are the --tsw-bar-* tokens. The menu is static
