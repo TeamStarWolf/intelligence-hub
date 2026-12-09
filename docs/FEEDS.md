@@ -6,10 +6,13 @@ The collector writes schema 7. Each run turns one validated snapshot into two
 public data files:
 
 - `data/feed.json` holds the articles, the source ledger, the curated context and
-  `brief_index`: one compact row per linked CVE with the fields that list views,
-  filters and counts use (`record_state`, `source_status`, `guidance_status`,
-  `required_action`, `cvss_score`, `cvss_version`, `kev_date_added` and
-  `weaknesses`).
+  `brief_index`: one compact row per linked CVE (keyed by the CVE id) with the
+  fields that list views, filters and counts use, in order (`record_state`,
+  `source_status`, `guidance_status`, `required_action`, `cvss_score`,
+  `cvss_version`, `kev_date_added`, `weaknesses`, `ssvc_exploitation`, `epss` and
+  `poc`; brief index version 4). The sharded `data/v7/cve-index.json` carries the
+  same fields prefixed with `cve` and followed by `bucket` (see
+  [OPERATIONS.md](OPERATIONS.md)).
 - `data/briefs.json` holds the full CVE briefs. Its `generated_at` and
   `content_revision` match the feed it belongs to. CNA titles and
   vendor and product names live only here, so the site reads it the first time
