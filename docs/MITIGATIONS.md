@@ -143,12 +143,13 @@ other says the CVE is being exploited, and those are not the same claim.
   that exploit code is public, so it is never worded "Public exploit".
 
 One filter ("Public exploit or exploited") covers both, because the CNA tag alone is sparse.
-Measured on a full read of the 3,135 CVE records in one live brief set: 214 (6.8%) had a CNA
-`exploit` tag, and of the 1,805 KEV CVEs only 198 (11%) did; the tagging CNAs are a mix of
-vendor and researcher CNAs (mitre 53, microsoft 48, adobe 15, redhat 14, VulnCheck 13, and a
-tail). CISA's SSVC marked 1,921 CVEs (60%) `poc` or `active` (poc 117, active 1,804); the CNA
-tag added only 11 CVEs beyond those. So most of the indication rests on SSVC `active`, which
-is why `active` carries the "Exploited" wording, not "Public exploit".
+The proportions here are one dated measurement, not a live count: on a full read of one live
+brief set in November 2026 (3,135 CVE records then, a total the live set has since grown past),
+214 (6.8%) had a CNA `exploit` tag, and of the 1,805 KEV CVEs only 198 (11%) did; the tagging
+CNAs were a mix of vendor and researcher CNAs (mitre 53, microsoft 48, adobe 15, redhat 14,
+VulnCheck 13, and a tail). CISA's SSVC marked 1,921 CVEs (60%) `poc` or `active` (poc 117,
+active 1,804); the CNA tag added only 11 CVEs beyond those. So most of the indication rests on
+SSVC `active`, which is why `active` carries the "Exploited" wording, not "Public exploit".
 
 The collector classifies each CNA reference as `exploit`, `vendor-guidance` (a vendor
 advisory, patch, mitigation or release note) or `record`; a reference tagged both ways is an
@@ -171,8 +172,8 @@ the next run (which resumes from the published briefs, not a local cache) reads 
 yet" and reads the record early, whereas a published 0 would read back as a counted 0 and lose
 that early read. Filling the whole live set is bounded by the enrichment budget (up to 2,000
 records on the build that follows a merge, then 40 per scheduled run every two hours), so the
-count becomes complete over the first few days after this ships; the 214-of-3,135 figure above
-is a full read, which the live site reaches after that fill.
+count becomes complete over the first few days after this ships; the 214-of-3,135 proportion
+above is that November 2026 full read, not a current live count.
 
 | Rule | What it means |
 | --- | --- |
