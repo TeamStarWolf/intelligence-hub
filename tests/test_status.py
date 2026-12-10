@@ -90,7 +90,7 @@ class RegistryTest(unittest.TestCase):
             if item.get("vendor"):
                 self.assertIn(item["vendor"], loaded.entities, item["id"])
             if item.get("library"):
-                self.assertRegex(library, re.escape(json.dumps(item["library"])) + r': "https://teamstarwolf\.github\.io/TeamStarWolf/#/platforms/')
+                self.assertRegex(library, re.escape(json.dumps(item["library"])) + r': "https://library\.teamstarwolf\.com/#/platforms/')
 
     def test_page_only_vendors_are_never_polled(self):
         ids = {item["id"] for item in REGISTRY["page_only"]}

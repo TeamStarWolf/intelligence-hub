@@ -1,21 +1,21 @@
 {
- "commit": "413dddfc596a8b1dfc7d250ec8ff383683a00580",
+ "commit": "e73a9117b3fc00a787af87cb82223a92560862f4",
  "files": [
   {
-   "bytes": 708420,
+   "bytes": 721654,
    "path": "config/vocabulary.json",
-   "sha256": "e9db272cddb842ccf54798bd998ec3af4e9d2d13c05972962c68dd70940ab68e",
+   "sha256": "eb7f5726d442d4344fd081198092f050d5dae15eb7a16c085d5c60ad9fae5dd5",
    "upstream": "data/vocab/vocabulary.json",
-   "upstream_bytes": 708420,
-   "upstream_sha256": "e9db272cddb842ccf54798bd998ec3af4e9d2d13c05972962c68dd70940ab68e"
+   "upstream_bytes": 721654,
+   "upstream_sha256": "eb7f5726d442d4344fd081198092f050d5dae15eb7a16c085d5c60ad9fae5dd5"
   },
   {
-   "bytes": 121789,
+   "bytes": 122554,
    "path": "config/library/cwe.json",
-   "sha256": "b62e39edfefa866ea3f529c8a9f486cd297489201bef4854ab269b606cd6588b",
+   "sha256": "20ca34db7cbdb6a3d4be10b6dfbf6bd99216de008c3a367d9c147162cff1864a",
    "upstream": "data/weaknesses/cwe.jsonl",
-   "upstream_bytes": 661707,
-   "upstream_sha256": "dcfcae11d7ab694dcaea1dca6139cc26fcb6d488704ad1194c0bc029f36a74ac"
+   "upstream_bytes": 673919,
+   "upstream_sha256": "24d08bdcec3bed551705e38ad8f54e429b3a86838f8fbc2ef5472f9bfbb1bfad"
   },
   {
    "bytes": 76994,

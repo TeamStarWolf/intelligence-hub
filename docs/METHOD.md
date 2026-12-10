@@ -36,6 +36,14 @@ its method and confidence. The exports carry the same fields.
 ## What the tags do not say
 
 - A vendor, product, actor or malware name in a headline is a mention, not attribution.
+- A product tag with method `cna-affected` or `kev-product` is read from a CVE record's vendor
+  and product text together, not from the headline, so the tag means that combined text names
+  the product. A record filed as vendor `Apple`, product `iOS` tags the iOS product.
+- That combined text can name the platform an affected package runs on, not only the affected
+  product. A CNA entry for "SiteGuard Server Edition for Apache httpd on FreeBSD" tags FreeBSD,
+  and "Red Hat JBoss Enterprise Application Platform 8.1 for RHEL 8" tags Red Hat Enterprise
+  Linux, because the record names that platform. The tag records what the record lists as
+  affected; it does not rank the platform against the application.
 - An ATT&CK technique on a row comes only from the row's CWEs through CAPEC. Many common CWEs
   reach no technique, and a technique reached this way is taxonomy, not observed behaviour.
 - A region tag carries a role: `publisher` (the source's country) or `mentioned` (a country named
@@ -91,13 +99,13 @@ Two history sources that share one link both keep their rows.
 ## Links to the TeamStarWolf library
 
 The vendor, actor and malware pages and indexes, and the tag list in a row's detail dialog
-(vendors, products, actors, malware and sectors), link to the matching page on the [TeamStarWolf library site](https://teamstarwolf.github.io/TeamStarWolf/).
+(vendors, products, actors, malware and sectors), link to the matching page on the [TeamStarWolf library site](https://library.teamstarwolf.com/).
 Every such link comes from `site/js/library.js`, which
 `python -E -s -m intelligence_hub.site labels` generates from the `library_path` and
 `library_anchor` of each entity in the vendored vocabulary (`config/vocabulary.json`). The
 generator refuses an entity whose recorded `library_url` does not match its path and anchor, and
 the site renders a library link only when it starts with
-`https://teamstarwolf.github.io/TeamStarWolf/#/` and passes the page's `safeUrl` check. The Hub
+`https://library.teamstarwolf.com/#/` and passes the page's `safeUrl` check. The Hub
 never computes a heading slug of its own.
 
 A curated history row that cites a commit-pinned library page keeps that pinned link as its

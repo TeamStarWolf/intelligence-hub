@@ -448,7 +448,7 @@
    "related_capec": []
   },
   "CWE-113": {
-   "name": "Improper Neutralization of CRLF Sequences in HTTP Headers ('HTTP Request/Response Splitting')",
+   "name": "Improper Neutralization of CRLF Sequences in HTTP Headers",
    "related_capec": [
     "CAPEC-105",
     "CAPEC-31",
@@ -505,7 +505,7 @@
    "related_capec": []
   },
   "CWE-118": {
-   "name": "Incorrect Access of Indexable Resource ('Range Error')",
+   "name": "Incorrect Access of Indexable Resource",
    "related_capec": [
     "CAPEC-10",
     "CAPEC-14",
@@ -581,7 +581,7 @@
    "related_capec": []
   },
   "CWE-120": {
-   "name": "Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')",
+   "name": "Buffer Copy without Checking Size of Input",
    "related_capec": [
     "CAPEC-10",
     "CAPEC-100",
@@ -707,7 +707,7 @@
    ]
   },
   "CWE-124": {
-   "name": "Buffer Underwrite ('Buffer Underflow')",
+   "name": "Buffer Underwrite",
    "related_capec": []
   },
   "CWE-1240": {
@@ -974,7 +974,7 @@
    ]
   },
   "CWE-1279": {
-   "name": "Cryptographic Operations are run Before Supporting Units are Ready",
+   "name": "Cryptographic Operations are Run Before Supporting Units are Ready",
    "related_capec": [
     "CAPEC-97"
    ]
@@ -1227,7 +1227,7 @@
    ]
   },
   "CWE-1321": {
-   "name": "Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')",
+   "name": "Improperly Controlled Modification of Object Prototype Attributes",
    "related_capec": [
     "CAPEC-1",
     "CAPEC-180",
@@ -1495,11 +1495,71 @@
     "CAPEC-6"
    ]
   },
+  "CWE-1461": {
+   "name": "Hardware Simulation / Synthesis Mismatch",
+   "related_capec": []
+  },
+  "CWE-1462": {
+   "name": "Improper Session Management",
+   "related_capec": []
+  },
+  "CWE-1463": {
+   "name": "Insufficient Session Timeout Value",
+   "related_capec": []
+  },
+  "CWE-1464": {
+   "name": "Improper Session Invalidation",
+   "related_capec": []
+  },
+  "CWE-1465": {
+   "name": "Improper Session Invalidation after User Logout",
+   "related_capec": []
+  },
+  "CWE-1466": {
+   "name": "Improper Session Invalidation after Authentication Credential Change",
+   "related_capec": []
+  },
+  "CWE-1467": {
+   "name": "Use of Singular Authentication Artifact for Multiple User Sessions",
+   "related_capec": []
+  },
+  "CWE-1469": {
+   "name": "Improper Check for Credential Expiration",
+   "related_capec": []
+  },
   "CWE-147": {
    "name": "Improper Neutralization of Input Terminators",
    "related_capec": [
     "CAPEC-460"
    ]
+  },
+  "CWE-1470": {
+   "name": "Improper External Identity Verification",
+   "related_capec": []
+  },
+  "CWE-1471": {
+   "name": "Insufficiently Controlled Parser Differential",
+   "related_capec": []
+  },
+  "CWE-1472": {
+   "name": "Generation of Credential with Long Expiration",
+   "related_capec": []
+  },
+  "CWE-1473": {
+   "name": "Improper Expiration of Cached Data",
+   "related_capec": []
+  },
+  "CWE-1474": {
+   "name": "Non-Equivalent Data Transformation",
+   "related_capec": []
+  },
+  "CWE-1475": {
+   "name": "Incomplete Data/State Propagation",
+   "related_capec": []
+  },
+  "CWE-1476": {
+   "name": "Improper Request Propagation before Data Reception in Write Transactions in a Bus Architecture",
+   "related_capec": []
   },
   "CWE-148": {
    "name": "Improper Neutralization of Input Leaders",
@@ -1621,7 +1681,7 @@
    "related_capec": []
   },
   "CWE-172": {
-   "name": "Encoding Error",
+   "name": "Improper Encoding or Decoding of Data",
    "related_capec": [
     "CAPEC-120",
     "CAPEC-267",
@@ -2025,7 +2085,7 @@
    "related_capec": []
   },
   "CWE-22": {
-   "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')",
+   "name": "Improper Limitation of a Pathname to a Restricted Directory",
    "related_capec": [
     "CAPEC-126",
     "CAPEC-64",
@@ -2148,7 +2208,7 @@
    "related_capec": []
   },
   "CWE-244": {
-   "name": "Improper Clearing of Heap Memory Before Release ('Heap Inspection')",
+   "name": "Improper Clearing of Heap Memory Before Release",
    "related_capec": []
   },
   "CWE-245": {
@@ -2338,7 +2398,7 @@
    ]
   },
   "CWE-28": {
-   "name": "Path Traversal: '..filedir'",
+   "name": "Path Traversal: '..\\filedir'",
    "related_capec": []
   },
   "CWE-280": {
@@ -2435,7 +2495,7 @@
    "related_capec": []
   },
   "CWE-29": {
-   "name": "Path Traversal: '..filename'",
+   "name": "Path Traversal: '\\..\\filename'",
    "related_capec": []
   },
   "CWE-290": {
@@ -2506,7 +2566,7 @@
    "related_capec": []
   },
   "CWE-30": {
-   "name": "Path Traversal: 'dir..filename'",
+   "name": "Path Traversal: '\\dir\\..\\filename'",
    "related_capec": []
   },
   "CWE-300": {
@@ -2557,7 +2617,7 @@
    "related_capec": []
   },
   "CWE-306": {
-   "name": "Missing Authentication for Critical Function",
+   "name": "Missing Authentication for Critical Functionality",
    "related_capec": [
     "CAPEC-12",
     "CAPEC-166",
@@ -2615,7 +2675,7 @@
    ]
   },
   "CWE-31": {
-   "name": "Path Traversal: 'dir....filename'",
+   "name": "Path Traversal: 'dir\\..\\..\\filename'",
    "related_capec": []
   },
   "CWE-311": {
@@ -2899,7 +2959,7 @@
    "related_capec": []
   },
   "CWE-352": {
-   "name": "Cross-Site Request Forgery (CSRF)",
+   "name": "Cross-Site Request Forgery",
    "related_capec": [
     "CAPEC-111",
     "CAPEC-462",
@@ -2928,7 +2988,7 @@
    ]
   },
   "CWE-356": {
-   "name": "Product UI does not Warn User of Unsafe Actions",
+   "name": "Missing User Interaction for Potentially Unsafe Action",
    "related_capec": []
   },
   "CWE-357": {
@@ -2959,7 +3019,7 @@
    "related_capec": []
   },
   "CWE-362": {
-   "name": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')",
+   "name": "Concurrent Execution using Shared Resource with Improper Synchronization",
    "related_capec": [
     "CAPEC-26",
     "CAPEC-29"
@@ -3035,7 +3095,7 @@
    "related_capec": []
   },
   "CWE-377": {
-   "name": "Insecure Temporary File",
+   "name": "DEPRECATED: Insecure Temporary File",
    "related_capec": [
     "CAPEC-149",
     "CAPEC-155"
@@ -3050,7 +3110,7 @@
    "related_capec": []
   },
   "CWE-38": {
-   "name": "Path Traversal: 'absolutepathnamehere'",
+   "name": "Path Traversal: '\\absolute\\pathname\\here'",
    "related_capec": []
   },
   "CWE-382": {
@@ -3092,7 +3152,7 @@
    "related_capec": []
   },
   "CWE-391": {
-   "name": "Unchecked Error Condition",
+   "name": "DEPRECATED: Unchecked Error Condition",
    "related_capec": []
   },
   "CWE-392": {
@@ -3120,7 +3180,7 @@
    "related_capec": []
   },
   "CWE-40": {
-   "name": "Path Traversal: 'UNCsharename' (Windows UNC Share)",
+   "name": "Path Traversal: '\\\\UNC\\share\\name\\' (Windows UNC Share)",
    "related_capec": []
   },
   "CWE-400": {
@@ -3136,11 +3196,11 @@
    "related_capec": []
   },
   "CWE-402": {
-   "name": "Transmission of Private Resources into a New Sphere ('Resource Leak')",
+   "name": "Transmission of Private Resources into a New Sphere",
    "related_capec": []
   },
   "CWE-403": {
-   "name": "Exposure of File Descriptor to Unintended Control Sphere ('File Descriptor Leak')",
+   "name": "Exposure of File Descriptor to Unintended Control Sphere",
    "related_capec": []
   },
   "CWE-404": {
@@ -3226,7 +3286,7 @@
    "related_capec": []
   },
   "CWE-422": {
-   "name": "Unprotected Windows Messaging Channel ('Shatter')",
+   "name": "Unprotected Windows Messaging Channel",
    "related_capec": []
   },
   "CWE-423": {
@@ -3241,7 +3301,7 @@
    ]
   },
   "CWE-425": {
-   "name": "Direct Request ('Forced Browsing')",
+   "name": "Direct Request",
    "related_capec": [
     "CAPEC-127",
     "CAPEC-143",
@@ -3324,7 +3384,7 @@
    "related_capec": []
   },
   "CWE-441": {
-   "name": "Unintended Proxy or Intermediary ('Confused Deputy')",
+   "name": "Unintended Proxy or Intermediary",
    "related_capec": [
     "CAPEC-219",
     "CAPEC-465"
@@ -3335,7 +3395,7 @@
    "related_capec": []
   },
   "CWE-444": {
-   "name": "Inconsistent Interpretation of HTTP Requests ('HTTP Request/Response Smuggling')",
+   "name": "Inconsistent Interpretation of HTTP Requests",
    "related_capec": [
     "CAPEC-273",
     "CAPEC-33"
@@ -3446,7 +3506,7 @@
    "related_capec": []
   },
   "CWE-470": {
-   "name": "Use of Externally-Controlled Input to Select Classes or Code ('Unsafe Reflection')",
+   "name": "Use of Externally-Controlled Input to Select Classes or Code",
    "related_capec": [
     "CAPEC-138"
    ]
@@ -3551,7 +3611,7 @@
    "related_capec": []
   },
   "CWE-491": {
-   "name": "Public cloneable() Method Without Final ('Object Hijack')",
+   "name": "Public cloneable() Method Without Final",
    "related_capec": []
   },
   "CWE-492": {
@@ -3751,7 +3811,7 @@
    "related_capec": []
   },
   "CWE-53": {
-   "name": "Path Equivalence: 'multipleinternalbackslash'",
+   "name": "Path Equivalence: '\\multiple\\\\internal\\backslash'",
    "related_capec": []
   },
   "CWE-530": {
@@ -3805,7 +3865,7 @@
    ]
   },
   "CWE-54": {
-   "name": "Path Equivalence: 'filedir' (Trailing Backslash)",
+   "name": "Path Equivalence: 'filedir\\' (Trailing Backslash)",
    "related_capec": []
   },
   "CWE-540": {
@@ -3910,7 +3970,7 @@
    "related_capec": []
   },
   "CWE-564": {
-   "name": "SQL Injection: Hibernate",
+   "name": "Use of Hibernate with HQL/SQL Query String Containing External Input",
    "related_capec": [
     "CAPEC-109"
    ]
@@ -4028,7 +4088,7 @@
    ]
   },
   "CWE-59": {
-   "name": "Improper Link Resolution Before File Access ('Link Following')",
+   "name": "Improper Link Resolution Before File Access",
    "related_capec": [
     "CAPEC-132",
     "CAPEC-17",
@@ -4090,7 +4150,7 @@
    "related_capec": []
   },
   "CWE-601": {
-   "name": "URL Redirection to Untrusted Site ('Open Redirect')",
+   "name": "URL Redirection to Untrusted Site",
    "related_capec": [
     "CAPEC-178"
    ]
@@ -4159,7 +4219,7 @@
    "related_capec": []
   },
   "CWE-613": {
-   "name": "Insufficient Session Expiration",
+   "name": "DEPRECATED: Insufficient Session Expiration",
    "related_capec": []
   },
   "CWE-614": {
@@ -4185,7 +4245,7 @@
    "related_capec": []
   },
   "CWE-619": {
-   "name": "Dangling Database Cursor ('Cursor Injection')",
+   "name": "Dangling Database Cursor",
    "related_capec": []
   },
   "CWE-62": {
@@ -4229,7 +4289,7 @@
    "related_capec": []
   },
   "CWE-636": {
-   "name": "Not Failing Securely ('Failing Open')",
+   "name": "Not Failing Securely",
    "related_capec": []
   },
   "CWE-637": {
@@ -4268,7 +4328,7 @@
    ]
   },
   "CWE-643": {
-   "name": "Improper Neutralization of Data within XPath Expressions ('XPath Injection')",
+   "name": "Improper Neutralization of Data within XPath Expressions",
    "related_capec": []
   },
   "CWE-644": {
@@ -4317,7 +4377,7 @@
    "related_capec": []
   },
   "CWE-652": {
-   "name": "Improper Neutralization of Data within XQuery Expressions ('XQuery Injection')",
+   "name": "Improper Neutralization of Data within XQuery Expressions",
    "related_capec": []
   },
   "CWE-653": {
@@ -4704,7 +4764,7 @@
    ]
   },
   "CWE-74": {
-   "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component ('Injection')",
+   "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component",
    "related_capec": [
     "CAPEC-10",
     "CAPEC-101",
@@ -4752,7 +4812,7 @@
    ]
   },
   "CWE-75": {
-   "name": "Failure to Sanitize Special Elements into a Different Plane (Special Element Injection)",
+   "name": "Failure to Sanitize Special Elements into a Different Plane",
    "related_capec": [
     "CAPEC-81",
     "CAPEC-93"
@@ -4771,7 +4831,7 @@
    "related_capec": []
   },
   "CWE-757": {
-   "name": "Selection of Less-Secure Algorithm During Negotiation ('Algorithm Downgrade')",
+   "name": "Selection of Less-Secure Algorithm During Negotiation",
    "related_capec": [
     "CAPEC-220",
     "CAPEC-606",
@@ -4831,7 +4891,7 @@
    "related_capec": []
   },
   "CWE-77": {
-   "name": "Improper Neutralization of Special Elements used in a Command ('Command Injection')",
+   "name": "Improper Neutralization of Special Elements used in a Command",
    "related_capec": [
     "CAPEC-136",
     "CAPEC-15",
@@ -4891,7 +4951,7 @@
    "related_capec": []
   },
   "CWE-776": {
-   "name": "Improper Restriction of Recursive Entity References in DTDs ('XML Entity Expansion')",
+   "name": "Improper Restriction of Recursive Entity References in DTDs",
    "related_capec": [
     "CAPEC-197"
    ]
@@ -4909,7 +4969,7 @@
    "related_capec": []
   },
   "CWE-78": {
-   "name": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+   "name": "Improper Neutralization of Special Elements used in an OS Command",
    "related_capec": [
     "CAPEC-108",
     "CAPEC-15",
@@ -4959,7 +5019,7 @@
    "related_capec": []
   },
   "CWE-79": {
-   "name": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+   "name": "Improper Neutralization of Input During Web Page Generation",
    "related_capec": [
     "CAPEC-209",
     "CAPEC-588",
@@ -5017,7 +5077,7 @@
    "related_capec": []
   },
   "CWE-80": {
-   "name": "Improper Neutralization of Script-Related HTML Tags in a Web Page (Basic XSS)",
+   "name": "Improper Neutralization of Script-Related HTML Tags in a Web Page",
    "related_capec": [
     "CAPEC-18",
     "CAPEC-193",
@@ -5143,7 +5203,7 @@
    "related_capec": []
   },
   "CWE-835": {
-   "name": "Loop with Unreachable Exit Condition ('Infinite Loop')",
+   "name": "Loop with Unreachable Exit Condition",
    "related_capec": []
   },
   "CWE-836": {
@@ -5180,7 +5240,7 @@
    "related_capec": []
   },
   "CWE-843": {
-   "name": "Access of Resource Using Incompatible Type ('Type Confusion')",
+   "name": "Access of Resource Using Incompatible Type",
    "related_capec": []
   },
   "CWE-85": {
@@ -5214,7 +5274,7 @@
    ]
   },
   "CWE-88": {
-   "name": "Improper Neutralization of Argument Delimiters in a Command ('Argument Injection')",
+   "name": "Improper Neutralization of Argument Delimiters in a Command",
    "related_capec": [
     "CAPEC-137",
     "CAPEC-174",
@@ -5224,7 +5284,7 @@
    ]
   },
   "CWE-89": {
-   "name": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+   "name": "Improper Neutralization of Special Elements used in an SQL Command",
    "related_capec": [
     "CAPEC-108",
     "CAPEC-109",
@@ -5239,7 +5299,7 @@
    "related_capec": []
   },
   "CWE-90": {
-   "name": "Improper Neutralization of Special Elements used in an LDAP Query ('LDAP Injection')",
+   "name": "Improper Neutralization of Special Elements used in an LDAP Query",
    "related_capec": [
     "CAPEC-136"
    ]
@@ -5253,7 +5313,7 @@
    "related_capec": []
   },
   "CWE-91": {
-   "name": "XML Injection (aka Blind XPath Injection)",
+   "name": "XML Injection",
    "related_capec": [
     "CAPEC-250",
     "CAPEC-83"
@@ -5293,11 +5353,11 @@
    ]
   },
   "CWE-917": {
-   "name": "Improper Neutralization of Special Elements used in an Expression Language Statement ('Expression Language Injection')",
+   "name": "Improper Neutralization of Special Elements used in an Expression Language Statement",
    "related_capec": []
   },
   "CWE-918": {
-   "name": "Server-Side Request Forgery (SSRF)",
+   "name": "Server-Side Request Forgery",
    "related_capec": [
     "CAPEC-664"
    ]
@@ -5346,7 +5406,7 @@
    "related_capec": []
   },
   "CWE-93": {
-   "name": "Improper Neutralization of CRLF Sequences ('CRLF Injection')",
+   "name": "Improper Neutralization of CRLF Sequences",
    "related_capec": [
     "CAPEC-15",
     "CAPEC-81"
@@ -5357,7 +5417,7 @@
    "related_capec": []
   },
   "CWE-94": {
-   "name": "Improper Control of Generation of Code ('Code Injection')",
+   "name": "Improper Control of Generation of Code",
    "related_capec": [
     "CAPEC-242",
     "CAPEC-35",
@@ -5388,13 +5448,13 @@
    ]
   },
   "CWE-95": {
-   "name": "Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')",
+   "name": "Improper Neutralization of Directives in Dynamically Evaluated Code",
    "related_capec": [
     "CAPEC-35"
    ]
   },
   "CWE-96": {
-   "name": "Improper Neutralization of Directives in Statically Saved Code ('Static Code Injection')",
+   "name": "Improper Neutralization of Directives in Statically Saved Code",
    "related_capec": [
     "CAPEC-35",
     "CAPEC-73",
@@ -5411,13 +5471,13 @@
    ]
   },
   "CWE-98": {
-   "name": "Improper Control of Filename for Include/Require Statement in PHP Program ('PHP Remote File Inclusion')",
+   "name": "Improper Control of Filename for Include/Require Statement in PHP Program",
    "related_capec": [
     "CAPEC-193"
    ]
   },
   "CWE-99": {
-   "name": "Improper Control of Resource Identifiers ('Resource Injection')",
+   "name": "Improper Control of Resource Identifiers",
    "related_capec": [
     "CAPEC-10",
     "CAPEC-240",
