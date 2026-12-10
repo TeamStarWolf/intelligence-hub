@@ -64,7 +64,7 @@ export function registerEpssNote(counts) {
 export function registerTable(rows, counts = null) {
   const table = node("table", "data-table");
   table.append(tableCaption("CVEs that saved entries mention. Guidance is the brief's own label; KEV and the CISA required action are separate catalog facts. The CVSS column is the CNA's metric, versions not normalized; CISA's ADP CVSS and SSVC values are in the brief. " +
-    registerEpssNote(counts) + ": the probability that the CVE is exploited in the next 30 days with its percentile; a CVE without a score on that date reads No score, never 0."));
+    registerEpssNote(counts) + ": the probability that the CVE is exploited in the wild in the next 30 days with its percentile; a CVE without a score on that date reads No score, never 0."));
   const head = node("tr");
   for (const label of ["CVE", "Guidance", "KEV added", "CNA CVSS", "EPSS", "CWE"]) { const cell = node("th", "", label); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
@@ -176,7 +176,7 @@ export function epssBlock(record, counts = null) {
   if (record.epss) {
     item.append(node("p", "", "EPSS by FIRST, model " + record.epss.model + ", score date " + dateLabel(record.epss.date) + ": " + record.epss.score.toFixed(5) + " (" + epssPercent(record.epss.score) + "), percentile " + record.epss.percentile.toFixed(5) + "."));
   } else item.append(node("p", "muted", epssNote(counts) + ": no EPSS score on that date."));
-  item.append(node("p", "muted", "The score is FIRST's estimated probability that the CVE is exploited in the next 30 days, as the model scores it on that date. It is not a severity, it is not blended with any CVSS value, and the Hub records no change across model versions."));
+  item.append(node("p", "muted", "The score is FIRST's estimated probability that the CVE is exploited in the wild in the next 30 days, as the model scores it on that date. It is not a severity, it is not blended with any CVSS value, and the Hub records no change across model versions."));
   return item;
 }
 
