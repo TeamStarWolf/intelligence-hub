@@ -263,7 +263,7 @@ def cve_buckets(briefs):
 
 
 def cve_index(briefs):
-    """One compact row per CVE in CVE order: the list-view fields and the bucket that holds its brief."""
+    """One compact row per CVE, rows sorted by CVE id as text (sorted(briefs)): the list-view fields and the bucket that holds its brief."""
     rows = [[cve, *index_row(briefs[cve]), cve_bucket(cve) if CVE_BUCKETS_PUBLISHED else None] for cve in sorted(briefs)]
     return {"schema_version": SCHEMA_VERSION, "kind": "cve-index", "fields": ["cve", *INDEX_FIELDS, "bucket"],
             "briefs_file": None if CVE_BUCKETS_PUBLISHED else "data/briefs.json", "rows": rows}
