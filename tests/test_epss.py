@@ -269,6 +269,10 @@ class ExportTest(unittest.TestCase):
         dictionary = ctx_files["data-dictionary.md"].decode("utf-8")
         self.assertIn("| `epss_model` |", dictionary)
         self.assertIn("FIRST asks for attribution", dictionary)
+        # FIRST defines the score as the probability a CVE is exploited in the wild in the next
+        # 30 days; the epss column description must keep that scope. Dropping "in the wild" fails here.
+        self.assertIn("exploited in the wild in the next 30 days", dictionary,
+                      "the epss column names in-the-wild exploitation, as FIRST defines the score")
         # Without scores the files are the same as before: the columns are empty.
         self.assertEqual(files["articles-2026.csv"], exports.build_exports(rows, blocks, test_exports.REGISTRY, test_exports.INFO, {"cisa-kev": "government-cert"})["articles-2026.csv"])
 

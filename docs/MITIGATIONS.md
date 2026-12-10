@@ -97,8 +97,8 @@ pages, so a listed site says nothing about what it holds for that CVE. GreyNoise
 ## EPSS by FIRST
 
 Every brief carries an `epss` block, FIRST's Exploit Prediction Scoring System value for
-the CVE: `score` (the estimated probability, 0 to 1, that the CVE is exploited in the next
-30 days), `percentile` (its rank among every CVE FIRST scored that day), `date` (the score
+the CVE: `score` (the estimated probability, 0 to 1, that the CVE is exploited in the wild
+in the next 30 days), `percentile` (its rank among every CVE FIRST scored that day), `date` (the score
 date FIRST published it for) and `model` (the model version, for example `v2026.06.15`),
 or null when FIRST had no score for the CVE on that date. The collector reads the API at
 `api.first.org` once a run for the CVEs of the brief set, in sorted batches of 100
