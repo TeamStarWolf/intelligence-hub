@@ -279,7 +279,7 @@ export function recordDetail(row, route, cveIndex, lib = null) {
     node("p", "", dateBasisLabel(row) + ": " + (row.primary_date ? stamp(row.primary_date.length === 10 ? row.primary_date + "T00:00:00Z" : row.primary_date) : "not recorded")),
     node("p", "", "Publisher date: " + (row.published_at ? dateLabel(row.published_at.slice(0, 10)) : "not recorded") + " · Event date: " + (row.event_date ? dateLabel(row.event_date.slice(0, 10)) : "not recorded")),
     node("p", "muted", "Date basis: " + (row.date_basis || "not stated") + ". Publication, event and catalog dates are kept separate."));
-  if (row.t.kev) dates.append(node("p", "", "KEV catalog: added " + (row.t.kev.added ? dateLabel(row.t.kev.added) : "date not recorded") + (row.t.kev.due ? ", federal due date " + dateLabel(row.t.kev.due) : "") + ". The due date is CISA's federal requirement, not a deadline for you."));
+  if (row.t.kev) dates.append(node("p", "", "KEV catalog: added " + (row.t.kev.added ? dateLabel(row.t.kev.added) : "date not recorded") + (row.t.kev.due ? ", federal due date " + dateLabel(row.t.kev.due) : "") + ". The due date is CISA's requirement for US federal civilian agencies under its binding directives; it is not a deadline set for you."));
   body.push(dates);
   if (row.cves.length) {
     const block = node("section", "detail-block");

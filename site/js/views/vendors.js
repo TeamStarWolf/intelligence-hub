@@ -3,7 +3,7 @@
 // Each vendor links to its TeamStarWolf library pages where the vocabulary names one.
 import { formatRoute } from "../router.js";
 import { facets, sortRows } from "../filters.js";
-import { count, dateLabel, node, routeLink } from "../util.js";
+import { count, dateLabel, node, routeLink, tableCaption } from "../util.js";
 import { pageSize } from "../limits.js";
 import { label, libraryDoor, loadLibrary, pager, resultCard, section } from "./common.js";
 
@@ -59,7 +59,7 @@ export async function renderVendors(ctx) {
     .filter(item => item.entries + item.kev > 0)
     .sort((a, b) => b.entries + b.kev - (a.entries + a.kev) || label(a.id).localeCompare(label(b.id)));
   const table = node("table", "data-table");
-  table.append(node("caption", "", "Entries are tagged rows in the live window; KEV entries are CISA catalog entries whose vendorProject is one of the vendor's recorded spellings, in every year of the ledger."));
+  table.append(tableCaption("Entries are tagged rows in the live window; KEV entries are CISA catalog entries whose vendorProject is one of the vendor's recorded spellings, in every year of the ledger."));
   const head = node("tr");
   for (const text of ["Vendor", "Entries", "KEV entries", "Library"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
@@ -104,7 +104,7 @@ export async function renderVendor(ctx) {
     strip.setAttribute("aria-label", "KEV entries by year added");
     for (const [year, total] of [...years].sort()) strip.append(node("span", "chip", year + ": " + total.toLocaleString("en-US")));
     const table = node("table", "data-table");
-    table.append(node("caption", "", count(kev.length, "KEV entry", "KEV entries") + " whose vendorProject is " + [...spellings].sort().join(" or ") + (kev.length > 50 ? ". The newest 50 are listed." : ".")));
+    table.append(tableCaption(count(kev.length, "KEV entry", "KEV entries") + " whose vendorProject is " + [...spellings].sort().join(" or ") + (kev.length > 50 ? ". The newest 50 are listed." : ".")));
     const head = node("tr");
     for (const text of ["CVE", "Name (CISA)", "Added", "Federal due date"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
     const thead = node("thead"); thead.append(head);

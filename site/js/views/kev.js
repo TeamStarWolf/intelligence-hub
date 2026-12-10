@@ -2,7 +2,7 @@
 // requiredAction cites. Every text field is CISA's, unchanged.
 import { defaultRange, formatRoute, withQuery } from "../router.js";
 import { kevLedger } from "../filters.js";
-import { count, dateLabel, link, node, routeLink } from "../util.js";
+import { count, dateLabel, link, node, routeLink, tableCaption } from "../util.js";
 import { pager } from "./common.js";
 import { pageSize } from "../limits.js";
 
@@ -37,7 +37,7 @@ function controls(ctx) {
 
 export function kevTable(rows) {
   const table = node("table", "data-table");
-  table.append(node("caption", "", "CISA KEV entries. Name, description and required action are CISA's text. Date added is the catalog date, not disclosure or first exploitation. Due is CISA's remediation date for US federal civilian agencies under its binding directives, not a deadline for others."));
+  table.append(tableCaption("CISA KEV entries. Name, description and required action are CISA's text. Date added is the catalog date, not disclosure or first exploitation. The due date is CISA's requirement for US federal civilian agencies under its binding directives; it is not a deadline set for you."));
   const head = node("tr");
   for (const label of ["CVE", "Vendor and product", "Added", "Due", "Directive", "Ransomware", "CWE"]) { const cell = node("th", "", label); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
