@@ -1,7 +1,7 @@
 // Method (#/method): the evidence rules behind every tag, what each confidence level and
 // coverage status means, how dates and scores are kept apart, and the licence and notice table.
 // docs/METHOD.md carries the same rules for readers of the repository.
-import { link, node, routeLink } from "../util.js";
+import { link, node, routeLink, tableCaption } from "../util.js";
 import { formatRoute } from "../router.js";
 import { section } from "./common.js";
 
@@ -32,7 +32,7 @@ export const LICENCES = [
 
 export function licenceTable() {
   const table = node("table", "data-table");
-  table.append(node("caption", "", "What the Hub republishes, where it comes from and on what terms."));
+  table.append(tableCaption("What the Hub republishes, where it comes from and on what terms."));
   const head = node("tr");
   for (const text of ["Material", "From", "Terms"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
@@ -53,7 +53,7 @@ export function licenceTable() {
 function rows(title, pairs, caption) {
   const block = section(title);
   const table = node("table", "data-table");
-  table.append(node("caption", "", caption));
+  table.append(tableCaption(caption));
   const body = node("tbody");
   for (const [term, meaning] of pairs) { const tr = node("tr"); const cell = node("th", "", term); cell.scope = "row"; tr.append(cell, node("td", "", meaning)); body.append(tr); }
   table.append(body);

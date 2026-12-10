@@ -3,7 +3,7 @@
 // from its bucket when buckets are published, otherwise from data/briefs.json.
 import { formatRoute, withQuery } from "../router.js";
 import { EXPLOIT_LABEL, cveExploitState, cveRegister, kevLinked } from "../filters.js";
-import { count, dateLabel, epssPercent, link, node, routeLink, stamp } from "../util.js";
+import { count, dateLabel, epssPercent, link, node, routeLink, stamp, tableCaption } from "../util.js";
 import { libraryDoor, pager } from "./common.js";
 import { pageSize } from "../limits.js";
 
@@ -63,7 +63,7 @@ export function registerEpssNote(counts) {
 
 export function registerTable(rows, counts = null) {
   const table = node("table", "data-table");
-  table.append(node("caption", "", "CVEs that saved entries mention. Guidance is the brief's own label; KEV and the CISA required action are separate catalog facts. The CVSS column is the CNA's metric, versions not normalized; CISA's ADP CVSS and SSVC values are in the brief. " +
+  table.append(tableCaption("CVEs that saved entries mention. Guidance is the brief's own label; KEV and the CISA required action are separate catalog facts. The CVSS column is the CNA's metric, versions not normalized; CISA's ADP CVSS and SSVC values are in the brief. " +
     registerEpssNote(counts) + ": the probability that the CVE is exploited in the next 30 days with its percentile; a CVE without a score on that date reads No score, never 0."));
   const head = node("tr");
   for (const label of ["CVE", "Guidance", "KEV added", "CNA CVSS", "EPSS", "CWE"]) { const cell = node("th", "", label); cell.scope = "col"; head.append(cell); }
@@ -211,7 +211,7 @@ export function briefBody(record, indexRow, rows, lib = null, counts = null) {
   const action = block("CISA catalog action");
   action.append(node("p", "", record.required_action || "No CISA required action is supplied for this record."));
   if (record.required_action_source_url) { const row = node("p"); row.append(link("CISA action source", record.required_action_source_url)); action.append(row); }
-  if (record.kev) action.append(node("p", "muted", "Catalog added " + dateLabel(record.kev.date_added) + " · federal due date " + (record.kev.due_date ? dateLabel(record.kev.due_date) : "not set") + " · ransomware association " + (record.kev.ransomware || "unknown") + ". The due date is CISA's federal requirement, not a deadline set for you."));
+  if (record.kev) action.append(node("p", "muted", "Catalog added " + dateLabel(record.kev.date_added) + " · federal due date " + (record.kev.due_date ? dateLabel(record.kev.due_date) : "not set") + " · ransomware association " + (record.kev.ransomware || "unknown") + ". The due date is CISA's requirement for US federal civilian agencies under its binding directives; it is not a deadline set for you."));
   parts.push(action);
   const assessment = block("Assessment and review steps");
   assessment.append(node("p", "", record.analysis.assessment || "No assessment supplied."));

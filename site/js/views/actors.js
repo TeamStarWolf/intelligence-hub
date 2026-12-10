@@ -3,7 +3,7 @@
 // ATT&CK group and software pages there) taken from the vendored vocabulary.
 import { formatRoute, withQuery } from "../router.js";
 import { facets, sortRows } from "../filters.js";
-import { count, node, routeLink } from "../util.js";
+import { count, node, routeLink, tableCaption } from "../util.js";
 import { pageSize } from "../limits.js";
 import { label, libraryDoor, loadLibrary, pager, resultCard, section } from "./common.js";
 import { historyYears } from "./history.js";
@@ -16,7 +16,7 @@ function attackId(id) { return /^[GS]\d{4}$/.test(id) ? id : null; }
 function entityTable(kind, map, lib, year = null) {
   const spec = KINDS[kind];
   const table = node("table", "data-table");
-  table.append(node("caption", "", spec.title + " named on loaded entries, by how many entries carry the tag. Names are matched case-sensitively from the library vocabulary; see Method for the confidence of each match."));
+  table.append(tableCaption(spec.title + " named on loaded entries, by how many entries carry the tag. Names are matched case-sensitively from the library vocabulary; see Method for the confidence of each match."));
   const head = node("tr");
   for (const text of ["Name", "ATT&CK id", "Entries", "Library"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);

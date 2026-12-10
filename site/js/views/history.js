@@ -5,7 +5,7 @@
 // read as a year when nothing happened.
 import { formatRoute, withQuery } from "../router.js";
 import { sortRows } from "../filters.js";
-import { count, link, monthLabel, node, routeLink } from "../util.js";
+import { count, link, monthLabel, node, routeLink, tableCaption } from "../util.js";
 import { pageSize } from "../limits.js";
 import { pager, resultCard, section } from "./common.js";
 
@@ -59,7 +59,7 @@ async function renderIndex(ctx) {
   const coverage = await store.coverage();
   if (!ctx.current()) return;
   const table = node("table", "data-table");
-  table.append(node("caption", "", "History rows per year, the sources that supplied them and the coverage statuses recorded for that year. Live entries for a year are in the Explorer."));
+  table.append(tableCaption("History rows per year, the sources that supplied them and the coverage statuses recorded for that year. Live entries for a year are in the Explorer."));
   const head = node("tr");
   for (const text of ["Year", "History rows", "Sources with rows", "Coverage statements"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
@@ -105,7 +105,7 @@ function sourceTable(route, rows) {
   const counts = new Map();
   for (const row of rows) { const entry = counts.get(row.source_id) || { name: row.source_name, count: 0 }; entry.count++; counts.set(row.source_id, entry); }
   const table = node("table", "data-table");
-  table.append(node("caption", "", "Rows this year by source. Choose a source to list only its rows."));
+  table.append(tableCaption("Rows this year by source. Choose a source to list only its rows."));
   const head = node("tr");
   for (const text of ["Source", "Rows"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
@@ -187,7 +187,7 @@ export function coverageMatrix(coverage) {
   for (let year = coverage.first_year; year <= coverage.end_year; year++) years.push(year);
   const byKey = new Map(coverage.rows.map(row => [row.source_id + " " + row.year, row]));
   const table = node("table", "data-table coverage-matrix");
-  table.append(node("caption", "", "Coverage by source and year. Letters: C complete, F filtered, P partial, S sample, G gap, U unreachable; the number is the rows shown under that source. A cell's title gives the full statement."));
+  table.append(tableCaption("Coverage by source and year. Letters: C complete, F filtered, P partial, S sample, G gap, U unreachable; the number is the rows shown under that source. A cell's title gives the full statement."));
   const head = node("tr");
   const corner = node("th", "", "Source"); corner.scope = "col"; head.append(corner);
   for (const year of years) { const cell = node("th", "", String(year)); cell.scope = "col"; head.append(cell); }

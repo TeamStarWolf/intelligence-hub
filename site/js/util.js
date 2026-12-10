@@ -10,6 +10,16 @@ export function node(tag, className = "", text = "") {
   return element;
 }
 
+// A data-table caption whose text is held in an inner block. The caption stays a
+// table-caption (so it renders above the table and keeps its accessible role), while
+// the inner block carries the width and sticky-left positioning that let the text wrap
+// to the scroller's visible width while the table scrolls sideways under it (styles.css).
+export function tableCaption(text) {
+  const caption = node("caption");
+  caption.append(node("span", "cap-text", text));
+  return caption;
+}
+
 export function normalized(value) { return String(value).normalize("NFKC").toLocaleLowerCase(); }
 
 // The only gate for every outbound link: https, a public host name, no credentials or port.

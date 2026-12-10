@@ -5,7 +5,7 @@
 // a CVE. MSRC, KEV and Hub links are built from checked CVE ids; Adobe and SAP links are the
 // vendors' own, checked by validate.js.
 import { formatRoute } from "../router.js";
-import { count, dateLabel, link, monthLabel, node, routeLink, stamp } from "../util.js";
+import { count, dateLabel, link, monthLabel, node, routeLink, stamp, tableCaption } from "../util.js";
 import { definitionList, section } from "./common.js";
 
 export const MSRC_CVE = "https://msrc.microsoft.com/update-guide/vulnerability/";
@@ -17,7 +17,7 @@ export const TABLE_LIMIT = 200;
 function table(caption, headings, rows) {
   const wrap = node("div", "table-wrap");
   const item = node("table", "data-table");
-  item.append(node("caption", "", caption));
+  item.append(tableCaption(caption));
   const head = node("tr");
   for (const text of headings) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);

@@ -1,7 +1,7 @@
 // Everything that is not the Explorer: the sidebar panels and the Reports, Sources, Data,
 // Subscribe and About tabs. The sidebar starts collapsed and reads its data only when it is opened.
 import { VIEW_DESK, formatRoute } from "../router.js";
-import { count, dateLabel, hoursLabel, link, node, routeLink, stamp } from "../util.js";
+import { count, dateLabel, hoursLabel, link, node, routeLink, stamp, tableCaption } from "../util.js";
 import { definitionList, section } from "./common.js";
 import { actStrip, kevStrip, todayData } from "./today.js";
 import { coverageMatrix } from "./history.js";
@@ -168,7 +168,7 @@ export async function renderReports(ctx) {
   for (const report of file.reports) cadences.set(report.cadence, (cadences.get(report.cadence) || 0) + 1);
   target.append(node("p", "muted", "Editions by cadence: " + [...cadences].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([cadence, total]) => cadence + " " + total).join(", ") + "."));
   const table = node("table", "data-table");
-  table.append(node("caption", "", count(file.reports.length, "edition") + (file.updated_at ? ". Catalog updated " + stamp(file.updated_at) : "") + ". Published means a report file exists, not that every claim was independently verified."));
+  table.append(tableCaption(count(file.reports.length, "edition") + (file.updated_at ? ". Catalog updated " + stamp(file.updated_at) : "") + ". Published means a report file exists, not that every claim was independently verified."));
   const head = node("tr");
   for (const label of ["Edition", "Cadence", "Period", "Status", "Files"]) { const cell = node("th", "", label); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);

@@ -13,7 +13,7 @@
 // hosts, so no other host can be read.
 import { createFetcher } from "../fetcher.js";
 import { formatRoute } from "../router.js";
-import { addDays, count, dateLabel, link, node, routeLink, stamp } from "../util.js";
+import { addDays, count, dateLabel, link, node, routeLink, stamp, tableCaption } from "../util.js";
 import { libraryDoor, loadLibrary, section } from "./common.js";
 import { normalizeLiveStatus } from "../validate.js";
 
@@ -152,7 +152,7 @@ function applyLive(view, result) {
 
 function incidentTable(rows, sources, caption) {
   const table = node("table", "data-table");
-  table.append(node("caption", "", caption));
+  table.append(tableCaption(caption));
   const head = node("tr");
   for (const text of ["Source", "Incident", "Status", "Impact", "Affected", "Started", "Updated"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
@@ -193,7 +193,7 @@ function outagesSection(outages) {
         ? "the collector's last good read at " + stamp(ioda.last_success) + (ioda.status === "failed" && ioda.fetched_at ? "; the read at " + stamp(ioda.fetched_at) + " failed" : "")
         : "the collector's read at " + stamp(ioda.fetched_at);
       const table = node("table", "data-table");
-      table.append(node("caption", "", "IODA outage events for countries in the " + outages.window_hours + " hours before " + basis + ". Score is IODA's own severity score."));
+      table.append(tableCaption("IODA outage events for countries in the " + outages.window_hours + " hours before " + basis + ". Score is IODA's own severity score."));
       const head = node("tr");
       for (const text of ["Country", "Signal", "Started", "Duration", "Score"]) { const cell = node("th", "", text); cell.scope = "col"; head.append(cell); }
       const thead = node("thead"); thead.append(head);
