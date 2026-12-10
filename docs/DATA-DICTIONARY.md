@@ -30,7 +30,7 @@ The exports keep one set of files per year even when the year's history shard on
 | `cvss_version` | CVSS version of the highest CNA base score among the row's CVEs. Versions are never merged. |
 | `cvss_base` | That CNA base score. |
 | `cvss_scorer` | Who scored it: cna (the CVE record's CNA container). |
-| `epss` | The highest EPSS score among the row's CVEs: FIRST's estimated probability, 0 to 1, that the CVE is exploited in the next 30 days, as scored on epss_date. Empty when no CVE on the row has a score on that date; a missing score is never written as 0. |
+| `epss` | The highest EPSS score among the row's CVEs: FIRST's estimated probability, 0 to 1, that the CVE is exploited in the wild in the next 30 days, as scored on epss_date. Empty when no CVE on the row has a score on that date; a missing score is never written as 0. |
 | `epss_percentile` | That score's percentile among every CVE FIRST scored that day, 0 to 1. |
 | `epss_date` | The score date FIRST published that score for, YYYY-MM-DD. |
 | `epss_model` | The EPSS model version that produced it, for example v2026.06.15. Scores from different model versions are not compared, and no change across versions is recorded. |

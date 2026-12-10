@@ -1,7 +1,7 @@
 """FIRST's EPSS scores for the CVEs the Hub shows (WP-03).
 
 The Exploit Prediction Scoring System (EPSS) is published by FIRST with Empirical Security: a
-daily probability that a CVE is exploited in the next 30 days, with its percentile among every
+daily probability that a CVE is exploited in the wild in the next 30 days, with its percentile among every
 scored CVE. The collector reads the API at api.first.org once a run for the CVEs of the brief
 set, in sorted batches of BATCH ids, and keeps each score with its percentile, its score date
 and the model version. The daily CSV is not read: it is reached through a redirect and is

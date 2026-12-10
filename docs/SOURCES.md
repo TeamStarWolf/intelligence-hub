@@ -47,7 +47,7 @@ Live feeds, curated history and CISA KEV remain separate inputs. RSS usually con
 ## EPSS scores
 
 FIRST's Exploit Prediction Scoring System (https://www.first.org/epss/) gives every
-scored CVE a daily probability of exploitation in the next 30 days and a percentile. The
+scored CVE a daily probability of exploitation in the wild in the next 30 days and a percentile. The
 collector reads the API at `api.first.org` once a run for the CVEs the briefs cover, in
 batches of 100, and keeps each score with its date and the model version
 (`intelligence_hub/epss.py`, [MITIGATIONS.md](MITIGATIONS.md#epss-by-first)). EPSS is run by
