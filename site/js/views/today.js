@@ -166,7 +166,7 @@ export function actStrip(data, compact = false) {
     block.append(list);
     if (compact && data.act.length > 5) block.append(node("p", "muted", "and " + count(data.act.length - 5, "more entry", "more entries") + " on the Today tab."));
   }
-  block.append(node("p", "muted", "The due date is CISA's requirement for US federal agencies under its binding directives; it is not a deadline set for you."));
+  block.append(node("p", "muted", "The due date is CISA's requirement for US federal civilian agencies under its binding directives; it is not a deadline set for you."));
   return block;
 }
 
