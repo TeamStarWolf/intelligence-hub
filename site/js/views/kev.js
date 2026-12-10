@@ -37,7 +37,7 @@ function controls(ctx) {
 
 export function kevTable(rows) {
   const table = node("table", "data-table");
-  table.append(node("caption", "", "CISA KEV entries. Name, description and required action are CISA's text. Date added is the catalog date, not disclosure or first exploitation."));
+  table.append(node("caption", "", "CISA KEV entries. Name, description and required action are CISA's text. Date added is the catalog date, not disclosure or first exploitation. Due is CISA's remediation date for US federal civilian agencies under its binding directives, not a deadline for others."));
   const head = node("tr");
   for (const label of ["CVE", "Vendor and product", "Added", "Due", "Directive", "Ransomware", "CWE"]) { const cell = node("th", "", label); cell.scope = "col"; head.append(cell); }
   const thead = node("thead"); thead.append(head);
