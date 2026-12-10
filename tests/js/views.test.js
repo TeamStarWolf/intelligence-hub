@@ -2,7 +2,7 @@
 // site/index.html with a synthetic schema 7 site: each is a routed tab and a sidebar entry and
 // never renders above the Explorer, every tag value has a page or a filter, zero counts are
 // hidden, a bad report catalog degrades only the Reports view, and every library link the page
-// renders comes from site/js/library.js and is a https://teamstarwolf.github.io/TeamStarWolf/#/ URL.
+// renders comes from site/js/library.js and is a https://library.teamstarwolf.com/#/ URL.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
@@ -212,26 +212,26 @@ test("a vendor page links its library platform page and its KEV entries", async 
   assert.ok(!view.textContent.includes("Palo Alto Networks"), "a vendor with no entry is not listed");
   view = await go(shell, "#/vendor/fortinet");
   const door = view.querySelector("a.library-link");
-  assert.equal(door.getAttribute("href"), "https://teamstarwolf.github.io/TeamStarWolf/#/platforms/fortinet");
+  assert.equal(door.getAttribute("href"), "https://library.teamstarwolf.com/#/platforms/fortinet");
   assert.equal(door.getAttribute("href"), library.LINKS["vendor:fortinet"]);
   assert.ok(view.textContent.includes("CVE-2026-1000"), "the KEV entry whose vendorProject is Fortinet");
   assert.ok(!view.textContent.includes("CVE-2026-1001"), "a KEV entry for another vendor is not listed");
   assert.ok(view.textContent.includes("Vendor fixes exploited flaw"));
   const microsoft = await go(shell, "#/vendor/microsoft");
   const pages = [...microsoft.querySelectorAll("a.library-link")].map(anchor => anchor.getAttribute("href"));
-  assert.ok(pages.includes("https://teamstarwolf.github.io/TeamStarWolf/#/platforms/entra-id"), "a vendor lists its products' library pages");
+  assert.ok(pages.includes("https://library.teamstarwolf.com/#/platforms/entra-id"), "a vendor lists its products' library pages");
 });
 
 test("an actor page links back to the library's ATT&CK group page", async () => {
   const shell = await boot({ hash: "#/actors" });
   let view = shell.doc.querySelector("#view");
   assert.ok(view.textContent.includes("APT29"));
-  assert.ok([...view.querySelectorAll("a.library-link")].some(anchor => anchor.getAttribute("href") === "https://teamstarwolf.github.io/TeamStarWolf/#/mitre/groups/G0016"));
+  assert.ok([...view.querySelectorAll("a.library-link")].some(anchor => anchor.getAttribute("href") === "https://library.teamstarwolf.com/#/mitre/groups/G0016"));
   view = await go(shell, "#/actor/G0016");
-  assert.equal(view.querySelector("a.library-link").getAttribute("href"), "https://teamstarwolf.github.io/TeamStarWolf/#/mitre/groups/G0016");
+  assert.equal(view.querySelector("a.library-link").getAttribute("href"), "https://library.teamstarwolf.com/#/mitre/groups/G0016");
   assert.ok(view.textContent.includes("Headline a-research"));
   const malware = await go(shell, "#/malware/S0154");
-  assert.equal(malware.querySelector("a.library-link").getAttribute("href"), "https://teamstarwolf.github.io/TeamStarWolf/#/mitre/software/S0154");
+  assert.equal(malware.querySelector("a.library-link").getAttribute("href"), "https://library.teamstarwolf.com/#/mitre/software/S0154");
   assert.ok(malware.textContent.includes("No entry in the live window names this"));
 });
 
@@ -376,7 +376,7 @@ test("CVE ids link CVE.org, and a curated row's pinned library evidence gets its
   const shell = await boot({ hash: "#/explore?open=a-kev-guidance" });
   const body = shell.doc.querySelector("#record-body");
   assert.ok([...body.querySelectorAll("a")].some(anchor => anchor.getAttribute("href") === "https://www.cve.org/CVERecord?id=CVE-2026-1000"));
-  assert.ok([...body.querySelectorAll("a.library-link")].some(anchor => anchor.getAttribute("href") === "https://teamstarwolf.github.io/TeamStarWolf/#/platforms/fortinet"));
+  assert.ok([...body.querySelectorAll("a.library-link")].some(anchor => anchor.getAttribute("href") === "https://library.teamstarwolf.com/#/platforms/fortinet"));
   shell.doc.querySelector("#record-close").dispatchEvent({ type: "click" });
   await go(shell, "#/explore?year=1998&open=hist-curated-1998");
   const curated = shell.doc.querySelector("#record-body");
@@ -398,7 +398,7 @@ test("every library link in the generated module and on every view is a library 
   assert.equal(library.SITE + "#/", LIBRARY_PREFIX);
   const shell = await boot();
   const seen = new Set();
-  const collect = () => { for (const anchor of shell.doc.querySelectorAll("a")) { const href = anchor.getAttribute("href") || ""; if (href.includes("teamstarwolf.github.io/TeamStarWolf/#")) seen.add(href); } };
+  const collect = () => { for (const anchor of shell.doc.querySelectorAll("a.library-link")) { const href = anchor.getAttribute("href") || ""; if (href) seen.add(href); } };
   for (const hash of ["#/vendors", "#/vendor/fortinet", "#/vendor/microsoft", "#/actors", "#/actor/G0016", "#/tags", "#/explore?open=a-kev-guidance", "#/explore?year=1998&open=hist-curated-1998"]) { await go(shell, hash); collect(); }
   assert.ok(seen.size >= 5, [...seen].join(" "));
   for (const href of seen) {

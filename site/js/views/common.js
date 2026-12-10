@@ -17,7 +17,7 @@ export function label(id) { return (labels && Object.hasOwn(labels, id) && label
 // library_path and library_anchor (python -m intelligence_hub.site labels); the page renders
 // no library link from anywhere else, and every one must start with LIBRARY_PREFIX and pass
 // safeUrl. The module loads on first use; when it cannot load, no door is shown.
-export const LIBRARY_PREFIX = "https://teamstarwolf.github.io/TeamStarWolf/#/";
+export const LIBRARY_PREFIX = "https://library.teamstarwolf.com/#/";
 const NO_LIBRARY = { LINKS: {}, PINNED: {}, KEV: {}, PRODUCTS: {} };
 let library = null;
 export function loadLibrary() {

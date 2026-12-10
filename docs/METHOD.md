@@ -91,13 +91,13 @@ Two history sources that share one link both keep their rows.
 ## Links to the TeamStarWolf library
 
 The vendor, actor and malware pages and indexes, and the tag list in a row's detail dialog
-(vendors, products, actors, malware and sectors), link to the matching page on the [TeamStarWolf library site](https://teamstarwolf.github.io/TeamStarWolf/).
+(vendors, products, actors, malware and sectors), link to the matching page on the [TeamStarWolf library site](https://library.teamstarwolf.com/).
 Every such link comes from `site/js/library.js`, which
 `python -E -s -m intelligence_hub.site labels` generates from the `library_path` and
 `library_anchor` of each entity in the vendored vocabulary (`config/vocabulary.json`). The
 generator refuses an entity whose recorded `library_url` does not match its path and anchor, and
 the site renders a library link only when it starts with
-`https://teamstarwolf.github.io/TeamStarWolf/#/` and passes the page's `safeUrl` check. The Hub
+`https://library.teamstarwolf.com/#/` and passes the page's `safeUrl` check. The Hub
 never computes a heading slug of its own.
 
 A curated history row that cites a commit-pinned library page keeps that pinned link as its
