@@ -9,7 +9,7 @@ import { createApp } from "../../site/js/main.js";
 import { parseRoute } from "../../site/js/router.js";
 import { epssOf, filterRows, sortRows } from "../../site/js/filters.js";
 import { epssPercent } from "../../site/js/util.js";
-import { epssBlock, epssCell, registerEpssNote } from "../../site/js/views/cves.js";
+import { epssBlock, epssCell, registerEpssNote, registerTable } from "../../site/js/views/cves.js";
 import { FormatError, normalizeBrief, normalizeCveIndex, normalizeEpss, normalizeRecent } from "../../site/js/validate.js";
 
 async function boot({ hash = "", site = files() } = {}) {
@@ -42,6 +42,19 @@ test("the register shows each CVE's EPSS as a percentage with its percentile, na
   assert.equal(epssPercent(0.0004), "<0.1%");
   assert.equal(epssPercent(0.001), "0.1%");
   assert.equal(epssPercent(1), "100.0%");
+});
+
+test("the EPSS definition names in-the-wild exploitation, as FIRST defines it", () => {
+  // FIRST's EPSS page defines the score as the probability a CVE is exploited in the wild in the
+  // next 30 days; the Hub's own Method page keeps the "in the wild" scope and separates it from a
+  // public exploit. The register caption and the brief block must carry that scope too. Dropping
+  // "in the wild" would read as any exploitation and this assertion would fail.
+  page();
+  const counts = { epss_model: "v2026.06.15", epss_date: "2026-11-02", epss_oldest_date: "2026-11-02" };
+  const caption = registerTable([], counts).querySelector("caption").textContent;
+  assert.ok(caption.includes("exploited in the wild in the next 30 days"), caption);
+  const block = epssBlock(brief("CVE-2026-1002"), counts).textContent;
+  assert.ok(block.includes("exploited in the wild in the next 30 days"), block);
 });
 
 test("the register sorts by EPSS in both directions with unscored CVEs last, and the sort control names it", async () => {
