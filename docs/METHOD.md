@@ -36,6 +36,14 @@ its method and confidence. The exports carry the same fields.
 ## What the tags do not say
 
 - A vendor, product, actor or malware name in a headline is a mention, not attribution.
+- A product tag with method `cna-affected` or `kev-product` is read from a CVE record's vendor
+  and product text together, not from the headline, so the tag means that combined text names
+  the product. A record filed as vendor `Apple`, product `iOS` tags the iOS product.
+- That combined text can name the platform an affected package runs on, not only the affected
+  product. A CNA entry for "SiteGuard Server Edition for Apache httpd on FreeBSD" tags FreeBSD,
+  and "Red Hat JBoss Enterprise Application Platform 8.1 for RHEL 8" tags Red Hat Enterprise
+  Linux, because the record names that platform. The tag records what the record lists as
+  affected; it does not rank the platform against the application.
 - An ATT&CK technique on a row comes only from the row's CWEs through CAPEC. Many common CWEs
   reach no technique, and a technique reached this way is taxonomy, not observed behaviour.
 - A region tag carries a role: `publisher` (the source's country) or `mentioned` (a country named
