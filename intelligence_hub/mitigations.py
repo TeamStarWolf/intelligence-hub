@@ -530,7 +530,7 @@ def index_row(brief, version=INDEX_VERSION):
 
 
 def brief_index(briefs, version=INDEX_VERSION):
-    """The per-CVE fields that list views, filters and counts need, in CVE order."""
+    """The per-CVE fields that list views, filters and counts need, keyed by CVE id in text sort order (sorted(briefs))."""
     fields = index_fields(version)
     return {"version": version, "fields": list(fields), "rows": {cve: index_row(briefs[cve], version) for cve in sorted(briefs)}}
 
