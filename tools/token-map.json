@@ -5,7 +5,7 @@
   "styles": ["../site/styles.css"],
   "siteThemes": {
     "dark": {
-      "selectors": [":root", ":root[data-theme=\"dark\"]"],
+      "selectors": [":root"],
       "map": {
         "--tsw-bg": "--bg", "--tsw-surface": "--bg-2", "--tsw-surface-2": "--bg-3",
         "--tsw-text": "--fg", "--tsw-text-muted": "--fg-2", "--tsw-bar-muted": "--muted",
