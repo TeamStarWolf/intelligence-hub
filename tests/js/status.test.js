@@ -147,7 +147,7 @@ test("the live board reads only the listed CORS-open status hosts and labels eac
   assert.equal(found.github.querySelector(".status-badge").textContent, "Minor incident");
   assert.equal(found.github.querySelector(".status-words").textContent, "Minor Service Outage");
   assert.match(found.aws.querySelector(".status-basis").textContent, /^Snapshot from the collector's read at /);
-  assert.ok(found.tenable.querySelector("a.library-link").getAttribute("href").startsWith("https://teamstarwolf.github.io/TeamStarWolf/#/platforms/tenable"));
+  assert.ok(found.tenable.querySelector("a.library-link").getAttribute("href").startsWith("https://library.teamstarwolf.com/#/platforms/tenable"));
 });
 
 test("a failed live read falls back to the snapshot and never blanks the card", async () => {

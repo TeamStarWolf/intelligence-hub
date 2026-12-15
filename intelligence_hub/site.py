@@ -39,7 +39,7 @@ STAMPED = re.compile(r"\?v=[a-f0-9]{16}$")
 LABELS = "js/labels.js"
 LIBRARY = "js/library.js"
 # Every library link the page renders starts here. The vendored vocabulary records the same base.
-LIBRARY_SITE = "https://teamstarwolf.github.io/TeamStarWolf/"
+LIBRARY_SITE = "https://library.teamstarwolf.com/"
 # A commit-pinned evidence link to a library page, as config/history.json cites them.
 PINNED_LIBRARY = re.compile(r"https://github\.com/TeamStarWolf/TeamStarWolf/blob/([a-f0-9]{40})/((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+)\.md")
 LIBRARY_PATH = re.compile(r"/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.md")

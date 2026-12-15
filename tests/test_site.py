@@ -183,10 +183,10 @@ class LibraryLinksTest(unittest.TestCase):
         self.assertEqual(blocks["LINKS"], expected)
         self.assertGreater(len(expected), 1000)
         for url in list(blocks["LINKS"].values()) + list(blocks["PINNED"].values()):
-            self.assertTrue(url.startswith("https://teamstarwolf.github.io/TeamStarWolf/#/"), url)
+            self.assertTrue(url.startswith("https://library.teamstarwolf.com/#/"), url)
             self.assertNotIn(".md", url)
-        self.assertEqual(blocks["LINKS"]["vendor:fortinet"], "https://teamstarwolf.github.io/TeamStarWolf/#/platforms/fortinet")
-        self.assertEqual(blocks["LINKS"]["actor:G0016"], "https://teamstarwolf.github.io/TeamStarWolf/#/mitre/groups/G0016")
+        self.assertEqual(blocks["LINKS"]["vendor:fortinet"], "https://library.teamstarwolf.com/#/platforms/fortinet")
+        self.assertEqual(blocks["LINKS"]["actor:G0016"], "https://library.teamstarwolf.com/#/mitre/groups/G0016")
         self.assertIn("product:microsoft-entra-id", blocks["PRODUCTS"]["vendor:microsoft"])
         self.assertEqual(blocks["KEV"]["vendor:fortinet"], ["Fortinet"])
 
@@ -196,7 +196,7 @@ class LibraryLinksTest(unittest.TestCase):
         for evidence, url in pinned.items():
             self.assertRegex(evidence, r"^https://github\.com/TeamStarWolf/TeamStarWolf/blob/[a-f0-9]{40}/")
             page = evidence.split("/blob/", 1)[1].split("/", 1)[1][:-3]
-            self.assertEqual(url, "https://teamstarwolf.github.io/TeamStarWolf/#/" + page)
+            self.assertEqual(url, "https://library.teamstarwolf.com/#/" + page)
 
     def test_a_library_url_that_disagrees_with_its_path_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -205,11 +205,11 @@ class LibraryLinksTest(unittest.TestCase):
             path = target / "config" / "vocabulary.json"
             vocabulary = json.loads(path.read_text(encoding="utf-8"))
             entity = next(item for item in vocabulary["entities"] if item["id"] == "vendor:fortinet")
-            entity["library_url"] = "https://teamstarwolf.github.io/TeamStarWolf/#/platforms/elsewhere"
+            entity["library_url"] = "https://library.teamstarwolf.com/#/platforms/elsewhere"
             path.write_text(json.dumps(vocabulary), encoding="utf-8")
             with self.assertRaisesRegex(site.SiteError, "vendor:fortinet"):
                 site.build_library(target)
-            entity["library_url"] = "https://teamstarwolf.github.io/TeamStarWolf/#/platforms/fortinet"
+            entity["library_url"] = "https://library.teamstarwolf.com/#/platforms/fortinet"
             entity["library_path"] = "https://evil.example/platforms/fortinet.md"
             path.write_text(json.dumps(vocabulary), encoding="utf-8")
             with self.assertRaisesRegex(site.SiteError, "library_path"):
@@ -220,9 +220,9 @@ class LibraryLinksTest(unittest.TestCase):
                 site.build_library(target)
 
     def test_the_library_url_rule(self):
-        self.assertEqual(site.library_url("/platforms/fortinet.md"), "https://teamstarwolf.github.io/TeamStarWolf/#/platforms/fortinet")
+        self.assertEqual(site.library_url("/platforms/fortinet.md"), "https://library.teamstarwolf.com/#/platforms/fortinet")
         self.assertEqual(site.library_url("/HEALTHCARE_SECURITY_REFERENCE.md", "sector-threat-profile"),
-                         "https://teamstarwolf.github.io/TeamStarWolf/#/HEALTHCARE_SECURITY_REFERENCE?id=sector-threat-profile")
+                         "https://library.teamstarwolf.com/#/HEALTHCARE_SECURITY_REFERENCE?id=sector-threat-profile")
         for bad in (("platforms/fortinet.md", None), ("/platforms/../x.md", None), ("/platforms/fortinet", None), ("/a.md", "Bad Anchor"), ("/a.md", "x&y")):
             with self.assertRaises(site.SiteError, msg=repr(bad)):
                 site.library_url(*bad)
