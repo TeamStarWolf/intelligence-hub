@@ -5,7 +5,7 @@
   "styles": ["../site/styles.css"],
   "siteThemes": {
     "dark": {
-      "selectors": [":root"],
+      "selectors": [":root", ":root[data-theme=\"dark\"]"],
       "map": {
         "--tsw-bg": "--bg", "--tsw-surface": "--bg-2", "--tsw-surface-2": "--bg-3",
         "--tsw-text": "--fg", "--tsw-text-muted": "--fg-2", "--tsw-bar-muted": "--muted",
@@ -13,6 +13,7 @@
         "--tsw-link": "--accent", "--tsw-btn-bg": "--signal",
         "--tsw-green": "--green", "--tsw-amber-text": "--amber", "--tsw-red": "--red",
         "--tsw-glass": "--glass",
+        "--tsw-wolf-hi": "--wolf-hi", "--tsw-wolf-1": "--wolf-1", "--tsw-wolf-2": "--wolf-2",
         "--t-12": "--t-12", "--t-13": "--t-13", "--t-14": "--t-14", "--t-16": "--t-16",
         "--t-18": "--t-18", "--t-22": "--t-22", "--t-28": "--t-28", "--t-36": "--t-36"
       }
@@ -28,6 +29,7 @@
         "--tsw-link": "--accent", "--tsw-btn-bg": "--signal",
         "--tsw-green": "--green", "--tsw-amber-text": "--amber", "--tsw-red": "--red",
         "--tsw-glass": "--glass",
+        "--tsw-wolf-hi": "--wolf-hi", "--tsw-wolf-1": "--wolf-1", "--tsw-wolf-2": "--wolf-2",
         "--t-12": "--t-12", "--t-13": "--t-13", "--t-14": "--t-14", "--t-16": "--t-16",
         "--t-18": "--t-18", "--t-22": "--t-22", "--t-28": "--t-28", "--t-36": "--t-36"
       }
@@ -36,7 +38,7 @@
   "notUsed": [
     "--grey", "--hi", "--shadow",
     "--stage-bg", "--stage-fg", "--stage-muted", "--stage-grid", "--stage-link", "--stage-link-hover",
-    "--wolf-hi", "--wolf-1", "--wolf-2", "--k-campaign"
+    "--k-campaign"
   ],
   "exceptions": [
     { "token": "--tsw-border-strong", "theme": "dark", "value": "#5c5c8e", "reason": "WCAG 1.4.11 3:1 control border; the untuned --line-2 value is kept as --tsw-bar-panel-border" },
