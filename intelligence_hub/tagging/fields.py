@@ -161,6 +161,9 @@ def _portable_title_suppressions(row, context):
             if not in_vendor:
                 continue
             in_product = {ident for _p, ids, _w in context.find(product) for ident in ids} if isinstance(product, str) else set()
+            # "- in_product" is belt and braces: when the product field does name the id the
+            # structured path already tags it from that record, so suppressing the title match
+            # there changes no published tag. It keeps the suppression honest to its description.
             suppressed |= in_vendor - in_product
     return suppressed
 

@@ -206,6 +206,34 @@ class FieldTest(unittest.TestCase):
         title_pkg = tag_row(row("OpenBSD OpenSSH status-code vulnerability", cves=["CVE-2026-90006"]), ctx)
         self.assertNotIn("product:openbsd", values(title_pkg, "product"))
 
+        # Both halves apply to brief (CNA affected) pairs, not only KEV entries. Five of the six
+        # real OpenBSD pairs on the live site are briefs, so exercise the brief path directly.
+        briefs = {
+            "CVE-2026-90010": {"products": [{"vendor": "OpenBSD", "product": "OpenSSH"}]},
+            "CVE-2026-90011": {"products": [{"vendor": "OpenBSD", "product": "OpenBSD"}]}}
+        bctx = tagging.build_context(VOCAB, REGISTRY, {}, briefs)
+        # a brief pair with OpenBSD only in the vendor field, no title mention: not tagged.
+        brief_vendor_only = tag_row(row("An OpenSSH advisory", cves=["CVE-2026-90010"]), bctx)
+        self.assertNotIn("product:openbsd", values(brief_vendor_only, "product"))
+        # a brief pair disqualifies the title match (not only a KEV entry does).
+        brief_title = tag_row(row("OpenBSD OpenSSH status-code vulnerability", cves=["CVE-2026-90010"]), bctx)
+        self.assertNotIn("product:openbsd", values(brief_title, "product"))
+        # a brief pair reaching the product field: tagged.
+        brief_product_field = tag_row(row("A kernel advisory", cves=["CVE-2026-90011"]), bctx)
+        self.assertIn("product:openbsd", values(brief_product_field, "product"))
+
+        # Suppression removes only the title match, never a structured tag. A row that cites both
+        # OpenBSD/OpenBSD (product field) and OpenBSD/OpenSSH (vendor only), with OpenBSD in the
+        # title, keeps product:openbsd by its structured method; dropping it would lose a real tag.
+        two_catalog = {"vulnerabilities": [
+            {"cveID": "CVE-2026-90012", "vendorProject": "OpenBSD", "product": "OpenBSD", **syn}]}
+        two_briefs = {"CVE-2026-90013": {"products": [{"vendor": "OpenBSD", "product": "OpenSSH"}]}}
+        tctx = tagging.build_context(VOCAB, REGISTRY, two_catalog, two_briefs)
+        both = tag_row(row("OpenBSD OpenSSH advisory", cves=["CVE-2026-90012", "CVE-2026-90013"]), tctx)
+        self.assertIn("product:openbsd", values(both, "product"))
+        openbsd_tag = next(item for item in both["product"] if item["value"] == "product:openbsd")
+        self.assertEqual(openbsd_tag["method"], "kev-product")  # the structured tag, not the title match
+
     def test_revoked_techniques_move_to_their_successor(self):
         revoked = next(old for old, new in VOCAB.superseded.items() if new and new in VOCAB.tactics)
         self.assertEqual(CONTEXT.forward(revoked), VOCAB.superseded[revoked])
