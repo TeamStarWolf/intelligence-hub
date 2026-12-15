@@ -3,7 +3,7 @@
 A row is a v6 feed article. The context (engine.Context) holds the vocabulary, the
 source registry, the KEV catalog by CVE and the CVE briefs by CVE; it is read-only.
 """
-from .match import words
+from .match import tokens, words
 
 NEVER_VENDOR = {"multiple products", "multiple", "unknown", "n/a", "na", "none", "various", "multiple vendors"}
 ADVISORY_KINDS = {"advisory", "bulletin", "note"}
@@ -118,10 +118,54 @@ def _structured_vendor(context, value):
 
 
 def _structured_products(context, vendor, product):
+    """Product ids named by a structured (vendor, product) pair.
+
+    Every product is tagged from the vendor and product text together. For a name on the
+    portable-vendor list in config/vocab/matching.json (a vocabulary product that is also a
+    CVE-record vendor of software that runs on other systems, OpenBSD today), a match that
+    lies wholly in the vendor field does not tag the product; a match that reaches into the
+    product field still does.
+    """
     if not isinstance(product, str) or product.strip().casefold() in NEVER_VENDOR:
         return []
     text = (vendor or "") + " " + product
-    return sorted({ident for _phrase, ids, _weak in context.find(text) for ident in ids if ident.startswith("product:")})
+    vendor_tokens = len(tokens(vendor or ""))
+    out = set()
+    for start, phrase, ids, _weak in context.find_spans(text):
+        names_product = start + len(phrase) > vendor_tokens
+        for ident in ids:
+            if ident.startswith("product:") and (names_product or ident not in context.portable_vendors):
+                out.add(ident)
+    return sorted(out)
+
+
+def _portable_title_suppressions(row, context):
+    """Portable-vendor product ids to drop from a row's title matches: a CVE record on the row
+    names the id in its vendor field but its product field does not name it, so the record
+    shows the name as the platform, not the affected product."""
+    if not context.portable_vendors:
+        return set()
+    suppressed = set()
+    for cve in _row_cves(row):
+        pairs = []
+        entry = context.kev.get(cve)
+        if entry:
+            pairs.append((entry.get("vendorProject"), entry.get("product")))
+        for affected in (context.briefs.get(cve) or {}).get("products") or []:
+            if isinstance(affected, dict):
+                pairs.append((affected.get("vendor"), affected.get("product")))
+        for vendor, product in pairs:
+            if not isinstance(vendor, str):
+                continue
+            in_vendor = context.portable_vendors & {ident for _p, ids, _w in context.find(vendor) for ident in ids}
+            if not in_vendor:
+                continue
+            in_product = {ident for _p, ids, _w in context.find(product) for ident in ids} if isinstance(product, str) else set()
+            # "- in_product" is belt and braces: when the product field does name the id the
+            # structured path already tags it from that record, so suppressing the title match
+            # there changes no published tag. It keeps the suppression honest to its description.
+            suppressed |= in_vendor - in_product
+    return suppressed
 
 
 def tag_entities(row, context):
@@ -146,6 +190,12 @@ def tag_entities(row, context):
                     found["product"].append(tag(ident, "cna-affected", "high"))
     for field, items in _split(_entity_tags(context.find(row["title"]), context, set(found), "title-match", "medium", row["title"])).items():
         found[field].extend(items)
+    # A portable-vendor product named only in the title is dropped when a CVE record on the
+    # row names it as the vendor of a product the record does not call by that name.
+    suppressed = _portable_title_suppressions(row, context)
+    if suppressed:
+        found["product"] = [item for item in found["product"]
+                            if not (item["method"] == "title-match" and item["value"] in suppressed)]
     # A product names its vendor.
     for item in list(found["product"]):
         vendor = context.vocab.entities[item["value"]].get("vendor")

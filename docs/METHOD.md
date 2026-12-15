@@ -40,10 +40,19 @@ its method and confidence. The exports carry the same fields.
   and product text together, not from the headline, so the tag means that combined text names
   the product. A record filed as vendor `Apple`, product `iOS` tags the iOS product.
 - That combined text can name the platform an affected package runs on, not only the affected
-  product. A CNA entry for "SiteGuard Server Edition for Apache httpd on FreeBSD" tags FreeBSD,
-  and "Red Hat JBoss Enterprise Application Platform 8.1 for RHEL 8" tags Red Hat Enterprise
-  Linux, because the record names that platform. The tag records what the record lists as
-  affected; it does not rank the platform against the application.
+  product, when the record names that platform in its product text. A CNA entry for "SiteGuard
+  Server Edition for Apache httpd on FreeBSD" tags FreeBSD, and "Red Hat JBoss Enterprise
+  Application Platform 8.1 for RHEL 8" tags Red Hat Enterprise Linux, because the product text
+  names that platform. The tag records what the record lists as affected; it does not rank the
+  platform against the application.
+- A short portable-vendor list in `config/vocab/matching.json` names products that are also a
+  CVE-record vendor of software that runs on other systems (OpenBSD today, the record vendor of
+  OpenSSH and OpenSMTPD). For a listed name, a match that lies wholly in the vendor field does
+  not tag the product, and a headline match is dropped when a CVE record on the row names the
+  product as the vendor of something the record does not call by that name. So a record filed as
+  vendor `OpenBSD`, product `OpenSSH`, and a headline "OpenBSD OpenSSH ..." for that record, do
+  not tag the OpenBSD operating system, while an advisory about OpenBSD itself still does. Every
+  other product, Ubuntu and Debian included, keeps the behaviour above.
 - An ATT&CK technique on a row comes only from the row's CWEs through CAPEC. Many common CWEs
   reach no technique, and a technique reached this way is taxonomy, not observed behaviour.
 - A region tag carries a role: `publisher` (the source's country) or `mentioned` (a country named
