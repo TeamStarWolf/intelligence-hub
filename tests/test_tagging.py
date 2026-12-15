@@ -172,22 +172,35 @@ class FieldTest(unittest.TestCase):
             self.assertEqual(item["path"][0], "CWE-79")
             self.assertTrue(item["tactics"])
 
-    def test_openbsd_vendor_field_does_not_tag_the_os_product(self):
-        # A CVE record that names OpenBSD as the vendor of OpenSSH must not tag the
-        # OpenBSD operating-system product: OpenBSD is stopped in config/vocab/matching.json
-        # until a scoped product-field rule can keep only matches that name the product.
-        catalog = {"vulnerabilities": [{"cveID": "CVE-2026-90006", "vendorProject": "OpenBSD", "product": "OpenSSH",
-            "dateAdded": "2026-11-01", "dueDate": "2026-11-22", "knownRansomwareCampaignUse": "Unknown", "cwes": [],
-            "vulnerabilityName": "Synthetic", "shortDescription": "Synthetic"}]}
+    def test_vendor_field_product_match_is_scoped_to_the_product(self):
+        # A structured (vendor, product) pair tags a product named only in the vendor field
+        # when that product has a parent vendor (a product line). A product that is its own
+        # vendor -- an operating system or project named like its maker, such as OpenBSD --
+        # is tagged only when the match reaches into the product field, so "OpenBSD" as the
+        # vendor of OpenSSH no longer tags the operating system. (Replaces the OpenBSD stop,
+        # which was removed from config/vocab/matching.json.)
         self.assertIn("product:openbsd", VOCAB.entities)  # the pinned vocabulary carries the entity
-        stopped = tagging.build_context(VOCAB, REGISTRY, catalog, {})
-        block = tag_row(row("An OpenSSH advisory", cves=["CVE-2026-90006"]), stopped)
-        self.assertNotIn("product:openbsd", values(block, "product"))
-        # Remove the stop and the vendor-field match returns, so the stop is what suppresses it.
-        unstopped = copy.deepcopy(VOCAB)
-        unstopped.hub["matching"]["stop"] = [s for s in unstopped.hub["matching"]["stop"] if s["alias"] != "OpenBSD"]
-        back = tag_row(row("An OpenSSH advisory", cves=["CVE-2026-90006"]), tagging.build_context(unstopped, REGISTRY, catalog, {}))
-        self.assertIn("product:openbsd", values(back, "product"))
+        self.assertIsNone(VOCAB.entities["product:openbsd"].get("vendor"))  # OpenBSD is its own vendor
+        self.assertIn(VOCAB.entities["product:citrix-netscaler"].get("vendor"), VOCAB.entities)  # a product line
+        syn = {"dateAdded": "2026-11-01", "dueDate": "2026-11-22", "knownRansomwareCampaignUse": "Unknown",
+               "cwes": [], "vulnerabilityName": "Synthetic", "shortDescription": "Synthetic"}
+        catalog = {"vulnerabilities": [
+            {"cveID": "CVE-2026-90006", "vendorProject": "OpenBSD", "product": "OpenSSH", **syn},
+            {"cveID": "CVE-2026-90007", "vendorProject": "OpenBSD", "product": "OpenBSD", **syn},
+            {"cveID": "CVE-2026-90008", "vendorProject": "Citrix NetScaler", "product": "Console", **syn}]}
+        ctx = tagging.build_context(VOCAB, REGISTRY, catalog, {})
+        # Vendor-field-only match of a product that is its own vendor: dropped.
+        openssh = tag_row(row("An OpenSSH advisory", cves=["CVE-2026-90006"]), ctx)
+        self.assertNotIn("product:openbsd", values(openssh, "product"))
+        # The same product named in the product field: kept.
+        openbsd = tag_row(row("A kernel advisory", cves=["CVE-2026-90007"]), ctx)
+        self.assertIn("product:openbsd", values(openbsd, "product"))
+        # Vendor-field match of a product line (parent vendor Citrix): kept.
+        citrix = tag_row(row("A Citrix advisory", cves=["CVE-2026-90008"]), ctx)
+        self.assertIn("product:citrix-netscaler", values(citrix, "product"))
+        # The OpenBSD stop is gone, so an advisory that names OpenBSD in its title tags it.
+        titled = tag_row(row("OpenBSD security advisory"), ctx)
+        self.assertIn("product:openbsd", values(titled, "product"))
 
     def test_revoked_techniques_move_to_their_successor(self):
         revoked = next(old for old, new in VOCAB.superseded.items() if new and new in VOCAB.tactics)

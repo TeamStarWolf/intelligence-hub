@@ -4,7 +4,7 @@ import re
 from . import fields
 from .match import PhraseIndex, term_pattern, tokens, words
 
-TAGGER_VERSION = "2026.11.2"
+TAGGER_VERSION = "2026.11.3"
 # The desk of a source entry that names none: the Hub's original security desk. Registry sources
 # name theirs explicitly (collect.validate_registry requires it); status sources are infrastructure.
 DEFAULT_DESK = "security"
@@ -75,19 +75,23 @@ class Context:
 
     def find(self, text):
         """[(phrase, ids, weak)]: strong matches, then context-confirmed weak ones that overlap no strong match."""
+        return [(key, ids, weak) for _start, key, ids, weak in self.find_spans(text)]
+
+    def find_spans(self, text):
+        """find() with each match's start token index: [(start, phrase, ids, weak)]."""
         strong = self.strong.find(text)
         covered = set()
         out = []
         for start, key, ids in strong:
             covered.update(range(start, start + len(key)))
-            out.append((key, ids, False))
+            out.append((start, key, ids, False))
         present = words(text)
         for start, key, ids in self.weak.find(text):
             if covered & set(range(start, start + len(key))):
                 continue
             confirmed = [ident for ident in ids if self._confirmed(key, ident, present, text)]
             if confirmed:
-                out.append((key, confirmed, True))
+                out.append((start, key, confirmed, True))
         return out
 
     def _confirmed(self, key, ident, present, text):

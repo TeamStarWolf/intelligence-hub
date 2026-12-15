@@ -3,7 +3,7 @@
 A row is a v6 feed article. The context (engine.Context) holds the vocabulary, the
 source registry, the KEV catalog by CVE and the CVE briefs by CVE; it is read-only.
 """
-from .match import words
+from .match import tokens, words
 
 NEVER_VENDOR = {"multiple products", "multiple", "unknown", "n/a", "na", "none", "various", "multiple vendors"}
 ADVISORY_KINDS = {"advisory", "bulletin", "note"}
@@ -118,10 +118,29 @@ def _structured_vendor(context, value):
 
 
 def _structured_products(context, vendor, product):
+    """Product ids named by a structured (vendor, product) pair.
+
+    A match whose phrase lies entirely in the vendor field names the product only when the
+    product entity has a parent vendor (a product line such as Citrix NetScaler or Android).
+    A product that is its own vendor -- an operating system or project named like its maker,
+    such as OpenBSD, Debian, Ubuntu or Fedora -- is tagged only when the match reaches into
+    the product field, so the record's vendor field alone does not tag the platform a named
+    package merely runs on.
+    """
     if not isinstance(product, str) or product.strip().casefold() in NEVER_VENDOR:
         return []
     text = (vendor or "") + " " + product
-    return sorted({ident for _phrase, ids, _weak in context.find(text) for ident in ids if ident.startswith("product:")})
+    vendor_tokens = len(tokens(vendor or ""))
+    out = set()
+    for start, phrase, ids, _weak in context.find_spans(text):
+        names_product = start + len(phrase) > vendor_tokens
+        for ident in ids:
+            if not ident.startswith("product:"):
+                continue
+            parented = context.vocab.entities[ident].get("vendor") in context.vocab.entities
+            if names_product or parented:
+                out.add(ident)
+    return sorted(out)
 
 
 def tag_entities(row, context):
