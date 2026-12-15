@@ -151,6 +151,27 @@ class PageTest(unittest.TestCase):
             if name.endswith((".html", ".js")) and name != "js/labels.js":
                 self.assertIsNone(re.search(r"Team Star Wolf|TEAM STAR WOLF", (SITE / name).read_text(encoding="utf-8")), name)
 
+    def test_theme_color_metas_match_the_bg_token(self):
+        # The browser-chrome colour must equal the page background. body { background: var(--tsw-bg) },
+        # so each theme-color meta carries the --tsw-bg literal of its scheme: dark from the default
+        # :root block, light from :root[data-theme="light"]. Nothing else may set it, and a drift here
+        # is invisible on the page (it only tints the browser UI), so this guards it.
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        metas = dict((scheme, content.lower()) for content, scheme in
+                     re.findall(r'<meta name="theme-color" content="(#[0-9a-fA-F]{3,8})" media="\(prefers-color-scheme: (dark|light)\)">', page))
+        self.assertEqual(set(metas), {"dark", "light"}, "exactly one theme-color meta per scheme")
+
+        css = re.sub(r"/\*.*?\*/", "", (SITE / "styles.css").read_text(encoding="utf-8"), flags=re.S)
+        def bg_for(selector):
+            for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+                if selector in sel:
+                    hit = re.search(r"--tsw-bg:\s*(#[0-9a-fA-F]{3,8})", body)
+                    if hit:
+                        return hit.group(1).lower()
+            return None
+        self.assertEqual(metas["dark"], bg_for(':root[data-theme="dark"]'), "dark theme-color must equal the dark --tsw-bg token")
+        self.assertEqual(metas["light"], bg_for(':root[data-theme="light"]'), "light theme-color must equal the light --tsw-bg token")
+
 
 class LabelsTest(unittest.TestCase):
     def test_labels_module_is_current(self):
