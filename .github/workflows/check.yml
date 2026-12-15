@@ -89,8 +89,12 @@ jobs:
         # Vendored from the platform's reference build: tools/tokens.css is the canonical
         # tokens.css pinned by sha256, tools/check-tokens.mjs is the reference build's script
         # unchanged. The map in tools/token-map.json ties the Hub's --tsw-* names back to the
-        # canonical tokens per theme. A non-zero exit fails the job.
-        run: node tools/check-tokens.mjs --consumer tools/token-map.json
+        # canonical tokens per theme. The self-test exercises the vendored script's own
+        # consumer-mode suite in this checkout (it skips the reference-build local-rule suite,
+        # whose public/tokens.css is absent here). A non-zero exit from either fails the job.
+        run: |
+          node tools/check-tokens.mjs --consumer tools/token-map.json
+          node tools/check-tokens.mjs --self-test
       - name: Em-dash lint outside reports/
         run: python -I tests/check_em_dash.py
       - name: Platform menu copy is valid ASCII with the agreed shape

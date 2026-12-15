@@ -26,19 +26,32 @@
 //       map is { siteToken: canonicalToken }.
 //   - absentThemes.{dark,light}: a reason string where the site has no such theme
 //   - notUsed: canonical tokens the site does not use
-//   - exceptions: [{ token, theme, value, reason, condition? }] for a deliberate, documented
-//       divergence. Without condition it describes the token's unconditional rendered value; with
-//       condition (the at-rule text, e.g. "@media (max-width: 600px)") it legitimizes a declaration
-//       inside exactly that conditional block, in its own theme, and only at the recorded value.
+//   - exceptions: [{ token, theme, value, reason, condition? | selector? }] for a deliberate,
+//       documented divergence. With neither condition nor selector it describes the token's
+//       unconditional rendered value; with condition (the at-rule text, e.g. "@media (max-width: 600px)")
+//       it legitimizes a declaration inside exactly that conditional block, in its own theme, and only
+//       at the recorded value; with selector (a bare root/body/type selector no theme names, e.g.
+//       "body") it legitimizes an unconditional declaration of the token under exactly that selector,
+//       only at the recorded value.
 // It resolves each value's var() to a literal within its own theme, compares by the author cascade,
 // reads canonical values from the hash-pinned copy, and so needs no network and no access to this repo.
+// It does NOT read native CSS nesting: a mapped token declared inside a nested rule (a style rule inside
+// another style rule, an & form, an at-rule inside a style rule, or an @scope block) is refused with no
+// exception, since the flat parser sees only the inner selector; write such a rule flat. A style rule nested only inside
+// @media / @supports / @layer is not native nesting and is handled as a conditional declaration. A value
+// set inside @keyframes (a from/to or percentage stop, not a page element) is an animation value and is
+// left unchecked. The parser scans braces aware of strings, escapes and comments, so a brace inside any
+// of those does not mis-nest the rules after it.
 //
 // Usage:
 //   node scripts/check-tokens.mjs              check the site; exit non-zero on any violation
 //   node scripts/check-tokens.mjs --consumer <config.json>   check a consumer's token value parity
 //   node scripts/check-tokens.mjs --self-test  prove both modes catch each kind of fault, then pass
+// Run from a consumer checkout (a vendored copy with no public/ folder, e.g. tools/check-tokens.mjs),
+// --self-test skips the reference-build local-rule test (which needs public/tokens.css) with a clear
+// message and runs the consumer self-test on its own, so the same command works in every repository.
 "use strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, isAbsolute } from "node:path";
 import { createHash } from "node:crypto";
@@ -203,7 +216,6 @@ const CANON_LIGHT_MARK = '[data-theme="light"]';
 // [{ selector, decls: Map(name -> value) }]. Values are read verbatim (trimmed); colours and
 // color-mix() keep their commas and parentheses.
 function parseRules(cssText) {
-  const css = cssText.replace(/\/\*[\s\S]*?\*\//g, "");
   const rules = [];
   const stack = [];
   const addDecls = (node, body) => {
@@ -221,8 +233,31 @@ function parseRules(cssText) {
       node.decls.set(name, val);
     }
   };
+  // Scan character by character so a brace counts as structural ONLY when it is real syntax. A `{` or
+  // `}` inside a quoted string (either quote, with backslash escapes), inside a /* */ comment, or
+  // backslash-escaped outside a string is copied into the selector/declaration text but does NOT open or
+  // close a rule. Counting braces blindly would, for example, treat everything after `content: "{"` or a
+  // `.t\{` class as nested and stop reading the theme blocks. Comments are stripped in this same pass, so
+  // a comment marker inside a string is left intact.
   let buf = "";
-  for (const ch of css) {
+  let quote = "";
+  const n = cssText.length;
+  for (let i = 0; i < n; i++) {
+    const ch = cssText[i];
+    if (quote) {
+      buf += ch;
+      if (ch === "\\" && i + 1 < n) { buf += cssText[i + 1]; i++; continue; }
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === "/" && cssText[i + 1] === "*") {
+      i += 2;
+      while (i < n && !(cssText[i] === "*" && cssText[i + 1] === "/")) i++;
+      i++; // land on the "/" of "*/"; the loop's i++ steps past it
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; buf += ch; continue; }
+    if (ch === "\\") { buf += ch; if (i + 1 < n) { buf += cssText[i + 1]; i++; } continue; }
     if (ch === "{") {
       const semi = buf.lastIndexOf(";");
       const declPart = semi >= 0 ? buf.slice(0, semi + 1) : "";
@@ -231,11 +266,26 @@ function parseRules(cssText) {
       // Record only the CONDITIONAL at-rules (@media / @supports / @container) this node sits inside,
       // so a declaration nested in a condition is never mistaken for an unconditional one. Grouping
       // at-rules such as @layer do not gate whether a declaration applies, so they are not conditions.
-      const conditions = stack.filter((n) => /^@(media|supports|container)\b/i.test(n.selector)).map((n) => n.selector);
-      const layered = stack.some((n) => /^@layer\b/i.test(n.selector));
-      stack.push({ selector: sel, decls: new Map(), conditions, layered });
+      const conditions = stack.filter((nd) => /^@(media|supports|container)\b/i.test(nd.selector)).map((nd) => nd.selector);
+      const layered = stack.some((nd) => /^@layer\b/i.test(nd.selector));
+      // A STYLE-rule ancestor (a selector, not an at-rule), OR an @scope at-rule (whose scope root
+      // constrains the inner selector the same way), means this node is a nested rule whose real selector
+      // the flat parser cannot reconstruct. Note the nearest such ancestor so the consumer check can
+      // refuse mapped tokens declared here. An at-rule that itself sits inside a style rule is nested too
+      // (its own ancestry carries the style rule), so this covers "@media inside a theme block", "selector
+      // inside a selector", and "@scope ( ... ) { selector }".
+      const styleAncestry = stack.filter((nd) => !/^@/.test(nd.selector) || /^@scope\b/i.test(nd.selector));
+      const nestedUnderStyle = styleAncestry.length > 0;
+      const styleAncestor = nestedUnderStyle ? styleAncestry[styleAncestry.length - 1].selector : null;
+      // A @keyframes selector (from / to / a percentage) is an animation stop, not a page element, so a
+      // declaration inside one is an animation value, never a theme value. Mark it so the checks leave it
+      // alone (the bare-selector guard must not read "from" as a bare element).
+      const inKeyframes = stack.some((nd) => /^@(-\w+-)?keyframes\b/i.test(nd.selector));
+      stack.push({ selector: sel, decls: new Map(), conditions, layered, nestedUnderStyle, styleAncestor, inKeyframes });
       buf = "";
-    } else if (ch === "}") {
+      continue;
+    }
+    if (ch === "}") {
       if (stack.length) {
         const node = stack[stack.length - 1];
         addDecls(node, buf);
@@ -243,9 +293,9 @@ function parseRules(cssText) {
         if (node.decls.size) rules.push(node);
       }
       buf = "";
-    } else {
-      buf += ch;
+      continue;
     }
+    buf += ch;
   }
   return rules;
 }
@@ -455,7 +505,12 @@ function consumerCheck({ canonText, pinnedSha, actualSha, styleTexts, config }) 
   if (pinnedSha !== actualSha)
     problems.push(`${tag}the vendored tokens.css has sha256 ${actualSha}, not the pinned ${pinnedSha} (the copy is not the canonical bytes it claims)`);
   const canon = canonicalThemes(canonText);
-  const rules = styleTexts.flatMap((t) => parseRules(t));
+  // A native CSS nested rule (a style rule inside another style rule, or an at-rule inside one) is kept
+  // apart: this flat parser cannot reconstruct its real selector, so every check below reads only the
+  // flat rules, and mapped tokens declared in a nested context are refused outright further down.
+  const allParsed = styleTexts.flatMap((t) => parseRules(t));
+  const nestedRules = allParsed.filter((r) => r.nestedUnderStyle);
+  const rules = allParsed.filter((r) => !r.nestedUnderStyle);
   const exceptions = config.exceptions || [];
   const notUsedList = config.notUsed || [];
   const notUsed = new Set(notUsedList);
@@ -548,8 +603,9 @@ function consumerCheck({ canonText, pinnedSha, actualSha, styleTexts, config }) 
       const canonErr = [];
       const canonNorm = normVal(resolveValue(canonVal, canon[theme], canonErr, `${theme}: canonical ${canonTok}`));
       for (const e of canonErr) problems.push(`${tag}${e}`);
-      // Only an UNCONDITIONAL exception (no condition) describes a path's rendered value.
-      const exc = exceptions.find((e) => e.token === siteTok && e.theme === theme && !e.condition);
+      // Only an UNCONDITIONAL exception (neither a condition nor a selector) describes a path's rendered
+      // value; a conditional or selector-scoped exception is handled by its own check, not here.
+      const exc = exceptions.find((e) => e.token === siteTok && e.theme === theme && !e.condition && !e.selector);
       let anyDrift = false;
       for (const { p, vals, elemVals } of paths) {
         // Refuse a token the cascade model cannot order soundly: one declared with differing values on
@@ -585,6 +641,27 @@ function consumerCheck({ canonText, pinnedSha, actualSha, styleTexts, config }) 
         else problems.push(`${tag}${theme}${p.label}: the exception for ${siteTok} records "${exc.value}", but it renders "${siteVal}"; update or remove it`);
       }
       if (exc && !anyDrift) problems.push(`${tag}${theme}: ${siteTok} now equals canonical ${canonTok} (${canonVal}) but is still listed as an exception; remove it`);
+    }
+  }
+
+  // Native CSS nesting: a mapped token, or a helper a mapped token resolves through, declared inside a
+  // style-rule-nested context (a selector inside a selector such as `.x { :root[data-theme="light"] {
+  // ... } }`, an `&` form, an at-rule inside a style rule such as `:root[data-theme="light"] { @media
+  // all { ... } }`, or an `@scope ( ... ) { selector }` block whose scope root constrains it) is REFUSED. The flat parser records such a rule by its inner selector alone, so
+  // reading it would either hide a wrong value (the inner selector is mistaken for the theme block, or a
+  // nested override of a helper that a mapped token aliases) or raise a false bare-selector or dark-drift
+  // failure. There is no exception: write the rule flat so its real selector is visible. A style rule
+  // nested only inside @media/@supports/@layer is not native nesting and is handled as a conditional
+  // declaration below. dependencyTokens is populated by the value checks above, so it is ready here.
+  const flaggedNested = new Set();
+  for (const r of nestedRules) {
+    for (const [tok] of r.decls) {
+      if (!allMappedTokens.has(tok) && !dependencyTokens.has(tok)) continue;
+      const where = `${r.styleAncestor} { ${r.selector} }`;
+      const key = tok + " | " + where;
+      if (flaggedNested.has(key)) continue;
+      flaggedNested.add(key);
+      problems.push(`${tag}${tok} is declared inside a nested rule (${where}); this check does not read native CSS nesting, so the value is not checked. Write the rule flat.`);
     }
   }
 
@@ -644,6 +721,107 @@ function consumerCheck({ canonText, pinnedSha, actualSha, styleTexts, config }) 
     }
   }
 
+  // Unconditional declarations under an UNNAMED selector that is built ENTIRELY from bare element,
+  // universal or :root compounds (html, body, a type name, *, :root, in any combination and with any
+  // combinators, e.g. "body", "html:root", "html body", "html > body", ":root body", "html *",
+  // ":root:root"): every such selector matches the root/body of EVERY theme, so a mapped token (or a
+  // helper a mapped token resolves through) declared there does apply to a governed theme, yet the
+  // value checks above (which read only named selectors) never see it, and an override would pass
+  // silently. Report it, unless a selector exception names that selector, token and value with a reason.
+  // A selector is theme-dependent as soon as SOME compound carries a class, id, attribute, or a
+  // pseudo-class other than :root (a component scope like .card, a sibling/separate-theme layer like
+  // body.light-mode, a constrained descendant like "body.light-mode main" or '[data-theme="light"]
+  // body', or a pseudo-class whose argument could carry a theme class such as body:not(.x) / :is(body)):
+  // those are NOT refused here, because the flat model cannot tell such a layer from a real override
+  // without the page's DOM, so they are a documented Known limit. Each part of a selector list is judged
+  // on its own: a part read on an unconditional path (a theme's selectors or systemSelectors) is read by
+  // the value checks above, but a bare, unnamed part is still refused even when another part of the same
+  // list is such a named selector, since one rule carries one value for all its parts and the bare part
+  // carries that value into the other themes unseen.
+  // The skip set holds only selectors READ ON AN UNCONDITIONAL PATH: a theme's explicit `selectors` and
+  // its `systemSelectors` (the ones that apply with no theme attribute). `mediaSelectors` are read only
+  // inside the @media (prefers-color-scheme) block, so a bare selector named ONLY there does not have its
+  // UNCONDITIONAL declarations checked; exempting it would let an unconditional override under that bare
+  // selector escape. Media-only selectors are therefore left out of the skip set.
+  const normSel = (s) => String(s).replace(/\s+/g, " ").trim();
+  const namedSelectors = new Set();
+  for (const t of ["dark", "light"]) {
+    const sp = siteThemes[t];
+    if (!sp) continue;
+    for (const sel of [...(sp.selectors || []), ...(sp.systemSelectors || [])]) namedSelectors.add(normSel(sel));
+  }
+  // True only when EVERY compound of the selector is bare: a type name and/or `*` and/or one or more
+  // `:root` pseudo-classes, with no class, id, attribute, functional pseudo-class (`(`), pseudo-element
+  // (`::`), or any pseudo-class other than `:root`. One non-bare compound anywhere (including inside a
+  // combinator chain) makes the selector theme-dependent and leaves it unrefused.
+  const isAllBareSelector = (part) => {
+    const p = normSel(part);
+    if (p === "") return false;
+    if (/[.#\[(]/.test(p) || /::/.test(p)) return false;
+    for (const c of p.split(/\s*[>+~]\s*|\s+/).filter(Boolean)) {
+      let rest = c;
+      const typeMatch = rest.match(/^([a-zA-Z][\w-]*|\*)/);
+      if (typeMatch) rest = rest.slice(typeMatch[0].length);
+      rest = rest.replace(/^(?::root\b)+/i, "");
+      if (rest !== "") return false;
+    }
+    return p.split(/\s*[>+~]\s*|\s+/).filter(Boolean).length > 0;
+  };
+  // Split a selector list only at TOP-LEVEL commas: a comma inside a functional pseudo-class
+  // (:is(.card, h2), :where(...)), a bracketed attribute ([data-label="one,body,two"]) or a quoted
+  // string is part of one compound, not a list separator. A naive split on every comma would turn such
+  // an inner fragment into a bare "part" (h2, body) and refuse a selector that is in fact constrained
+  // and outside this guard's scope. A CSS escape (a backslash and the character after it, e.g. the
+  // escaped comma in `.card\,body`) is consumed as a literal before any punctuation is interpreted, so an
+  // escaped comma is not a separator and an escaped opening bracket/paren/quote does not open a nesting
+  // context that would hide a later real separator.
+  const splitTopLevelCommas = (sel) => {
+    const out = [];
+    let buf = "", paren = 0, bracket = 0, quote = "";
+    for (let i = 0; i < sel.length; i++) {
+      const ch = sel[i];
+      if (ch === "\\") { buf += ch; if (i + 1 < sel.length) { buf += sel[i + 1]; i++; } continue; }
+      if (quote) { buf += ch; if (ch === quote) quote = ""; continue; }
+      if (ch === '"' || ch === "'") { quote = ch; buf += ch; continue; }
+      if (ch === "(") { paren++; buf += ch; continue; }
+      if (ch === ")") { if (paren) paren--; buf += ch; continue; }
+      if (ch === "[") { bracket++; buf += ch; continue; }
+      if (ch === "]") { if (bracket) bracket--; buf += ch; continue; }
+      if (ch === "," && paren === 0 && bracket === 0) { out.push(buf); buf = ""; continue; }
+      buf += ch;
+    }
+    out.push(buf);
+    return out;
+  };
+  const selExcUsed = new Set();
+  const flaggedUnnamed = new Set();
+  for (const r of rules) {
+    if (r.conditions && r.conditions.length) continue;
+    if (r.inKeyframes) continue;   // "from" / "to" / "50%" are keyframe stops, not page elements
+    const parts = splitTopLevelCommas(r.selector).map((s) => normSel(s));
+    for (const part of parts) {
+      if (namedSelectors.has(part)) continue;   // a part read on an unconditional path by the value checks
+      if (!isAllBareSelector(part)) continue;    // a theme-dependent unnamed part is a Known limit
+      for (const [tok, raw] of r.decls) {
+        if (!allMappedTokens.has(tok) && !dependencyTokens.has(tok)) continue;
+        const declVal = raw.replace(/!\s*important\s*$/i, "").trim();
+        const key = tok + " | " + part;
+        if (flaggedUnnamed.has(key)) continue;
+        const selExc = exceptions.find((e) => e.token === tok && e.selector && normSel(e.selector) === part && e.reason && String(e.reason).trim());
+        if (selExc) {
+          selExcUsed.add(selExc);
+          if (normVal(selExc.value ?? "") !== normVal(declVal)) {
+            flaggedUnnamed.add(key);
+            problems.push(`${tag}the exception for ${tok} under ${part} records "${selExc.value}", but the rule now declares "${declVal}"; update or remove it`);
+          }
+          continue;
+        }
+        flaggedUnnamed.add(key);
+        problems.push(`${tag}${tok} is declared under ${part}, which no theme names and is built only from bare element, universal or :root selectors, so it matches every theme and its value is never checked; name that selector in a theme's selectors, or add a reasoned exception with selector "${part}"`);
+      }
+    }
+  }
+
   // Exception hygiene: an unconditional exception must match a mapped (token, theme); a conditional one
   // must match a conditional declaration of its token under its condition. Either way, a stale entry.
   const condDeclKeys = new Set();
@@ -652,6 +830,9 @@ function consumerCheck({ canonText, pinnedSha, actualSha, styleTexts, config }) 
     if (e.condition) {
       if (!condExcUsed.has(e) && !condDeclKeys.has(e.token + " | " + normCond(e.condition)))
         problems.push(`${tag}the exception for ${e.token} inside ${e.condition} matches no conditional declaration; remove it`);
+    } else if (e.selector) {
+      if (!selExcUsed.has(e))
+        problems.push(`${tag}the exception for ${e.token} under ${e.selector} matches no bare-selector declaration; remove it`);
     } else if (!mappedTokensByTheme[e.theme]?.has(e.token)) {
       problems.push(`${tag}the exception for ${e.token} (${e.theme}) matches no mapped token; remove it`);
     }
@@ -1023,11 +1204,162 @@ function consumerSelfTest() {
     const imp = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [impCss], config: guardedCfg() });
     if (!imp.some((p) => p.includes("!important inside the"))) { console.error('consumer self-test "!important in system block refused" failed:', imp); process.exit(1); }
   }
-  console.log("check-tokens consumer self-test: clean parity, a reasoned exception, aliases and fallbacks, both light paths of a system-preference site, a per-theme conditional exception, a higher-specificity match, @layer and (layered) !important values pass; a sha mismatch, uncovered drift, per-theme coverage gap, a missing theme, explicit-path and system-path light drift, @media/specificity/layer/!important-masked drift (separate rules and within one rule), a compound prefers query, an unchecked/aliased/fallback conditional token, a var()+ident token merge, a cross-element (descendant-wins) drift, an ambiguous-element or cross-element-alias config refused, a system-preference selector that overlaps another theme's explicit state or carries an !important mapped token refused, undeclared/cyclic references, collapsed-whitespace drift, and stale/orphan/cross-theme exception / notUsed entries are all caught.");
+  // 29) a mapped token declared UNCONDITIONALLY under an unnamed selector whose subject is a bare root
+  //     or element (html:root, a bare body) matches every theme, so it is reported rather than passed
+  //     silently; a selector exception naming the selector and value passes, and a stale or orphan one
+  //     is caught. A component class (.card) is NOT refused here (it carries a class, so the flat model
+  //     cannot place it): it stays a documented Known limit.
+  {
+    const uc = ":root{--bg:#0a0a12;--accent:#b794ff;}";
+    const ucSha = sha256(uc);
+    const uCfg = (exceptions = []) => ({ site: "root", siteThemes: { dark: { selectors: [".d"], map: { "--c-bg": "--bg" } } }, absentThemes: { light: "dark-only" }, notUsed: ["--accent"], exceptions });
+    const base = ".d{--c-bg:#0a0a12}";
+    // selectors built only from bare element/universal/:root compounds match every theme: refused,
+    // whatever the combinators (html:root, bare body, "html body", repeated ":root:root").
+    for (const [name, sel] of [["higher specificity (html:root)", "html:root"], ["deeper element (bare body)", "body"], ["descendant of bare compounds (html body)", "html body"], ["repeated root (:root:root)", ":root:root"], ["escaped paren does not hide a real bare part (a\\(b, body)", "a\\(b, body"]]) {
+      const got = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base + " " + sel + "{--c-bg:#123456}"], config: uCfg() });
+      if (!got.some((p) => p.includes("--c-bg") && p.includes("matches every theme"))) { console.error('consumer self-test "bare-root override caught: ' + name + '" failed:', got); process.exit(1); }
+    }
+    // a component class carries a class, so it is NOT refused here (it is a documented Known limit): passes.
+    const comp = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base + " .card{--c-bg:#123456}"], config: uCfg() });
+    if (comp.length) { console.error('consumer self-test "component class not refused (Known limit)" failed:', comp); process.exit(1); }
+    // a selector with SOME non-bare compound is theme-dependent and NOT refused: a class/attribute
+    // anywhere (body.light-mode main, [data-theme="light"] body) or a pseudo-class other than :root
+    // whose argument could carry a theme class (body:not(.x)). A comma inside a functional pseudo-class
+    // (:is(.card, h2, .panel)) or a quoted attribute ([data-label="one,body,two"]) is NOT a list
+    // separator, so its inner fragments are not treated as bare parts. These stay Known limits.
+    for (const sel of ["body.light-mode main", '[data-theme="light"] body', "body:not(.x)", ":is(.card, h2, .panel)", '[data-label="one,body,two"]', ".card\\,body"]) {
+      const got = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base + " " + sel + "{--c-bg:#123456}"], config: uCfg() });
+      if (got.length) { console.error('consumer self-test "constrained descendant not refused" failed for ' + sel + ':', got); process.exit(1); }
+    }
+    // a declared selector exception (selector + value + reason) legitimizes a bare-root override.
+    const okExc = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base + " body{--c-bg:#123456}"], config: uCfg([{ token: "--c-bg", selector: "body", value: "#123456", reason: "a deliberate base override applied to the body element" }]) });
+    if (okExc.length) { console.error('consumer self-test "selector exception passes" failed:', okExc); process.exit(1); }
+    // a selector exception whose recorded value no longer matches the rule is stale.
+    const staleExc = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base + " body{--c-bg:#123456}"], config: uCfg([{ token: "--c-bg", selector: "body", value: "#654321", reason: "outdated" }]) });
+    if (!staleExc.some((p) => p.includes("records") && p.includes("654321"))) { console.error('consumer self-test "stale selector exception caught" failed:', staleExc); process.exit(1); }
+    // a selector exception matching no bare-root declaration is an orphan.
+    const orphanExc = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base], config: uCfg([{ token: "--c-bg", selector: "body", value: "#123456", reason: "nothing to cover" }]) });
+    if (!orphanExc.some((p) => p.includes("--c-bg") && p.includes("matches no bare-selector declaration"))) { console.error('consumer self-test "orphan selector exception caught" failed:', orphanExc); process.exit(1); }
+    // a selector exception that also carries a theme field stays INDEPENDENT of the rendered-value
+    // lookup: the body override is covered, and the matching .d value does not trip a stale "now equals
+    // canonical" report (the rendered-value exception lookup excludes selector-scoped entries).
+    const okExcTheme = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [base + " body{--c-bg:#123456}"], config: uCfg([{ token: "--c-bg", theme: "dark", selector: "body", value: "#123456", reason: "deliberate base override on the body element" }]) });
+    if (okExcTheme.length) { console.error('consumer self-test "selector exception with theme field stays independent" failed:', okExcTheme); process.exit(1); }
+    // a selector LIST is judged per part: a bare, unnamed part is refused even when another part of the
+    // same list is a named theme selector (the named part passes on its value; the bare part would carry
+    // that value into the other themes unseen). The named part's correct value does not hide the bare one,
+    // whichever comes first. A list whose every part is named is accepted.
+    const listNamedFirst = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [".d, body{--c-bg:#0a0a12}"], config: uCfg() });
+    if (!listNamedFirst.some((p) => p.includes("body") && p.includes("matches every theme"))) { console.error('consumer self-test "bare part refused after a named part" failed:', listNamedFirst); process.exit(1); }
+    const listBareFirst = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: ["body, .d{--c-bg:#0a0a12}"], config: uCfg() });
+    if (!listBareFirst.some((p) => p.includes("body") && p.includes("matches every theme"))) { console.error('consumer self-test "bare part refused before a named part" failed:', listBareFirst); process.exit(1); }
+    const allNamedCfg = { site: "allnamed", siteThemes: { dark: { selectors: [".d", ".e"], map: { "--c-bg": "--bg" } } }, absentThemes: { light: "dark-only" }, notUsed: ["--accent"], exceptions: [] };
+    const listAllNamed = consumerCheck({ canonText: uc, pinnedSha: ucSha, actualSha: ucSha, styleTexts: [".d, .e{--c-bg:#0a0a12}"], config: allNamedCfg });
+    if (listAllNamed.length) { console.error('consumer self-test "all-named selector list accepted" failed:', listAllNamed); process.exit(1); }
+  }
+  // 30) a bare selector named ONLY in a theme's mediaSelectors is read inside the @media block, not on an
+  //     unconditional path, so it does NOT exempt an unconditional declaration under that bare selector
+  //     from the guard. dark=:root, light explicit=html.light, light system=:root, light media=body: the
+  //     media block restores canonical white under body, but an unconditional body override is still
+  //     refused. Without that unconditional override the fixture passes.
+  {
+    const mc = ":root{--bg:#0a0a12;}\n:root[data-theme=\"light\"]{--bg:#f4f3fa;}";
+    const mcSha = sha256(mc);
+    const mediaOnlyCfg = () => ({ site: "mediaonly", siteThemes: {
+      dark: { selectors: [":root"], map: { "--c-bg": "--bg" } },
+      light: { selectors: ["html.light"], systemSelectors: [":root"], mediaSelectors: ["body"], map: { "--c-bg": "--bg" } },
+    }, notUsed: [], exceptions: [] });
+    const cleanCss = ':root{--c-bg:#0a0a12}html.light{--c-bg:#f4f3fa}@media (prefers-color-scheme:light){body{--c-bg:#f4f3fa}}';
+    const cleanOk = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [cleanCss], config: mediaOnlyCfg() });
+    if (cleanOk.length) { console.error('consumer self-test "media-only fixture without unconditional override passes" failed:', cleanOk); process.exit(1); }
+    const overrideCss = cleanCss + '\nbody{--c-bg:#123456}';
+    const overrideGot = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [overrideCss], config: mediaOnlyCfg() });
+    if (!overrideGot.some((p) => p.includes("body") && p.includes("matches every theme"))) { console.error('consumer self-test "unconditional override under a media-only bare selector refused" failed:', overrideGot); process.exit(1); }
+  }
+  // 31) native CSS nesting is refused for a mapped token: the flat parser records a nested rule by its
+  //     inner selector alone, so reading it would hide a wrong value (the inner selector mistaken for the
+  //     theme block) or raise a false bare-selector / dark-drift failure. Each mapped-token nested form
+  //     is refused with the nesting message. A nested rule that declares only unmapped properties, and a
+  //     style rule nested only inside @media (not native nesting), are not refused.
+  {
+    const mc = ":root{--bg:#0a0a12;}\n:root[data-theme=\"light\"]{--bg:#f4f3fa;}";
+    const mcSha = sha256(mc);
+    const nestCfg = () => ({ site: "nest", siteThemes: {
+      dark: { selectors: [":root"], map: { "--c-bg": "--bg" } },
+      light: { selectors: [':root[data-theme="light"]'], map: { "--c-bg": "--bg" } },
+    }, notUsed: [], exceptions: [] });
+    const nestBase = ':root{--c-bg:#0a0a12}:root[data-theme="light"]{--c-bg:#f4f3fa}';
+    for (const [name, nested] of [
+      ["nested named selector", '.x{:root[data-theme="light"]{--c-bg:#f4f3fa}}'],
+      ["at-rule inside a theme block", ':root[data-theme="light"]{@media all{--c-bg:#123456}}'],
+      ["ampersand attribute form", ':root{&[data-theme="light"]{--c-bg:#123456}}'],
+      ["ampersand self form", ':root[data-theme="light"]{&{--c-bg:#123456}}'],
+      ["bare body nested under :root", ':root{body{--c-bg:#123456}}'],
+      ["component descendant nested (the bot case)", '.other-theme{body{--c-bg:#123456}}'],
+      ["@scope block (scope root constrains the inner selector)", '@scope (html.other-theme){body{--c-bg:#123456}}'],
+    ]) {
+      const got = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [nestBase + nested], config: nestCfg() });
+      if (!got.some((p) => p.includes("declared inside a nested rule"))) { console.error('consumer self-test "native nesting refused: ' + name + '" failed:', got); process.exit(1); }
+    }
+    // a nested override of a HELPER that a mapped token resolves through is refused too: it would
+    // otherwise render a wrong value at the matching condition, unseen (--c-bg aliases --helper, and a
+    // nested @media overrides --helper).
+    const helperNest = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [':root{--helper:#0a0a12;--c-bg:var(--helper);@media (min-width:600px){&{--helper:#123456}}}:root[data-theme="light"]{--c-bg:#f4f3fa}'], config: nestCfg() });
+    if (!helperNest.some((p) => p.includes("--helper") && p.includes("declared inside a nested rule"))) { console.error('consumer self-test "nested helper override refused" failed:', helperNest); process.exit(1); }
+    // a nested rule that declares only unmapped properties is not refused.
+    const unmappedNest = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [nestBase + '.card{.title{color:red;--local:1}}'], config: nestCfg() });
+    if (unmappedNest.length) { console.error('consumer self-test "nested unmapped-only rule not refused" failed:', unmappedNest); process.exit(1); }
+    // a style rule nested only inside @media is NOT native nesting (handled by the conditional checks), so
+    // a correctly guarded system-preference block still passes.
+    const mediaOk = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha,
+      styleTexts: [':root{--c-bg:#0a0a12}:root[data-theme="light"]{--c-bg:#f4f3fa}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--c-bg:#f4f3fa}}'],
+      config: { site: "nest", siteThemes: {
+        dark: { selectors: [":root"], map: { "--c-bg": "--bg" } },
+        light: { selectors: [':root[data-theme="light"]'], systemSelectors: [':root:not([data-theme="dark"])'], mediaSelectors: [':root:not([data-theme="dark"])'], map: { "--c-bg": "--bg" } },
+      }, notUsed: [], exceptions: [] } });
+    if (mediaOk.length) { console.error('consumer self-test "style rule inside @media not refused as nesting" failed:', mediaOk); process.exit(1); }
+  }
+  // 32) the brace scan is string/escape/comment-aware: a { held in a string, an attribute value, an
+  //     escaped class or a comment is not structural, so it does not mis-nest the rules that follow.
+  //     And a declaration inside @keyframes (from/to or a percentage) is an animation value, not a theme
+  //     value, so the bare-selector guard leaves it alone and both keyframe-selector forms behave alike.
+  {
+    const mc = ":root{--bg:#0a0a12;}\n:root[data-theme=\"light\"]{--bg:#f4f3fa;}";
+    const mcSha = sha256(mc);
+    const scanCfg = () => ({ site: "scan", siteThemes: {
+      dark: { selectors: [":root"], map: { "--c-bg": "--bg" } },
+      light: { selectors: [':root[data-theme="light"]'], map: { "--c-bg": "--bg" } },
+    }, notUsed: [], exceptions: [] });
+    const clean = ':root{--c-bg:#0a0a12}:root[data-theme="light"]{--c-bg:#f4f3fa}';
+    const drift = ':root{--c-bg:#0a0a12}:root[data-theme="light"]{--c-bg:#111111}';
+    // a { inside a string, attribute value or escaped class is not structural: the clean sheet still
+    // parses (passes), and a single real drift after the prefix is still the only finding (not a cascade).
+    for (const pre of ['.t::before{content:"{";}', '.t[data-x="{"]{color:red}', '.t\\{{color:red}']) {
+      const ok = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [pre + clean], config: scanCfg() });
+      if (ok.length) { console.error('consumer self-test "brace in string/attr/escape does not mis-nest" failed for ' + pre + ':', ok); process.exit(1); }
+      const bad = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [pre + drift], config: scanCfg() });
+      if (bad.length !== 1 || !bad.some((p) => p.includes("--c-bg"))) { console.error('consumer self-test "brace prefix still catches exactly one real drift" failed for ' + pre + ':', bad); process.exit(1); }
+    }
+    // a string value that happens to hold a whole nested rule is just a string, not nesting.
+    const strNest = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: ['.q::before{content:"{ :root { --c-bg: #123456; } }";}' + clean], config: scanCfg() });
+    if (strNest.length) { console.error('consumer self-test "nested rule inside a string value passes" failed:', strNest); process.exit(1); }
+    // @keyframes stops are not page elements, so neither the from/to nor the percentage form is read.
+    for (const kf of ['@keyframes k{from{--c-bg:#123456}to{--c-bg:#000000}}', '@keyframes k{0%{--c-bg:#123456}100%{--c-bg:#000000}}']) {
+      const got = consumerCheck({ canonText: mc, pinnedSha: mcSha, actualSha: mcSha, styleTexts: [kf + clean], config: scanCfg() });
+      if (got.length) { console.error('consumer self-test "@keyframes stop not read as an element" failed for ' + kf + ':', got); process.exit(1); }
+    }
+  }
+  console.log("check-tokens consumer self-test: clean parity, a reasoned exception, aliases and fallbacks, both light paths of a system-preference site, a per-theme conditional exception, a higher-specificity match, @layer and (layered) !important values pass; a sha mismatch, uncovered drift, per-theme coverage gap, a missing theme, explicit-path and system-path light drift, @media/specificity/layer/!important-masked drift (separate rules and within one rule), a compound prefers query, an unchecked/aliased/fallback conditional token, a var()+ident token merge, a cross-element (descendant-wins) drift, an ambiguous-element or cross-element-alias config refused, a system-preference selector that overlaps another theme's explicit state or carries an !important mapped token refused, a mapped token under a selector built only from bare element/universal/:root compounds (any combinators) no theme names refused (a selector exception covers it; a selector with any class/id/attribute or a non-:root pseudo-class is left as a Known limit; a selector-list part is judged on its own and a comma inside a pseudo-class, attribute or quote is not a separator; a bare selector named only in mediaSelectors does not exempt an unconditional override; a mapped token declared inside a native CSS nested rule is refused as unread; a brace inside a string/attribute/escape/comment does not mis-nest the rules after it; a value set inside @keyframes is left unchecked), undeclared/cyclic references, collapsed-whitespace drift, and stale/orphan/cross-theme/selector exception / notUsed entries are all caught.");
 }
 
 if (process.argv.includes("--self-test")) {
-  selfTest();
+  // The local-rule self-test reads the reference build's public/tokens.css; a consumer vendors only the
+  // script and its own tokens.css (no public/ folder), so skip that part with a clear message when the
+  // file is absent and still run the consumer self-test, which is self-contained. The command is then
+  // the same in every repository.
+  if (existsSync(join(ROOT, SCALE_FILE))) selfTest();
+  else console.log(`check-tokens --self-test: ${SCALE_FILE} is absent (this is a consumer checkout), so the reference-build local-rule self-test is skipped; running the consumer self-test only.`);
   consumerSelfTest();
 } else if (process.argv.includes("--consumer")) {
   const cfg = process.argv[process.argv.indexOf("--consumer") + 1];
