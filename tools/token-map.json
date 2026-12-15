@@ -1,0 +1,162 @@
+{
+  "site": "hub",
+  "canonicalCopy": "tokens.css",
+  "canonicalSha256": "c56aa8ed22219ff51c4073a00acb415dddd25f3314aa2e2ba49df8e27ff144ad",
+  "styles": [
+    "../site/styles.css"
+  ],
+  "siteThemes": {
+    "dark": {
+      "selectors": [
+        ":root",
+        ":root[data-theme=\"dark\"]"
+      ],
+      "systemSelectors": [
+        ":root"
+      ],
+      "mediaSelectors": [
+        ":root:not([data-theme=\"light\"])"
+      ],
+      "map": {
+        "--tsw-bg": "--bg",
+        "--tsw-surface": "--bg-2",
+        "--tsw-surface-2": "--bg-3",
+        "--tsw-text": "--fg",
+        "--tsw-text-muted": "--fg-2",
+        "--tsw-bar-muted": "--muted",
+        "--tsw-border": "--line",
+        "--tsw-border-strong": "--line-2",
+        "--tsw-link": "--accent",
+        "--tsw-btn-bg": "--signal",
+        "--tsw-green": "--green",
+        "--tsw-amber-text": "--amber",
+        "--tsw-red": "--red",
+        "--tsw-glass": "--glass",
+        "--tsw-wolf-hi": "--wolf-hi",
+        "--tsw-wolf-1": "--wolf-1",
+        "--tsw-wolf-2": "--wolf-2",
+        "--t-12": "--t-12",
+        "--t-13": "--t-13",
+        "--t-14": "--t-14",
+        "--t-16": "--t-16",
+        "--t-18": "--t-18",
+        "--t-22": "--t-22",
+        "--t-28": "--t-28",
+        "--t-36": "--t-36",
+        "--tsw-heading": "--fg",
+        "--tsw-focus": "--accent",
+        "--tsw-chip-bg": "--bg-3",
+        "--tsw-chip-fg": "--fg-2",
+        "--tsw-backdrop": "--glass",
+        "--tsw-mono": "--mono",
+        "--tsw-sans": "--font",
+        "--tsw-bar-bg": "--bg-2",
+        "--tsw-bar-border": "--line",
+        "--tsw-bar-fg": "--fg-2",
+        "--tsw-bar-fg-hover": "--fg",
+        "--tsw-bar-panel-border": "--line-2",
+        "--tsw-bar-hover-bg": "--bg-3",
+        "--tsw-bar-focus": "--accent",
+        "--tsw-bg-alt": "--bg-2",
+        "--tsw-btn-fg": "--bg",
+        "--tsw-link-hover": "--wolf-hi",
+        "--tsw-red-text": "--red"
+      }
+    },
+    "light": {
+      "selectors": [
+        ":root",
+        ":root[data-theme=\"light\"]"
+      ],
+      "systemSelectors": [
+        ":root"
+      ],
+      "mediaSelectors": [
+        ":root:not([data-theme=\"dark\"])"
+      ],
+      "map": {
+        "--tsw-bg": "--bg",
+        "--tsw-surface": "--bg-2",
+        "--tsw-surface-2": "--bg-3",
+        "--tsw-text": "--fg",
+        "--tsw-text-muted": "--fg-2",
+        "--tsw-bar-muted": "--muted",
+        "--tsw-border": "--line",
+        "--tsw-border-strong": "--line-2",
+        "--tsw-link": "--accent",
+        "--tsw-btn-bg": "--signal",
+        "--tsw-green": "--green",
+        "--tsw-amber-text": "--amber",
+        "--tsw-red": "--red",
+        "--tsw-glass": "--glass",
+        "--tsw-wolf-hi": "--wolf-hi",
+        "--tsw-wolf-1": "--wolf-1",
+        "--tsw-wolf-2": "--wolf-2",
+        "--t-12": "--t-12",
+        "--t-13": "--t-13",
+        "--t-14": "--t-14",
+        "--t-16": "--t-16",
+        "--t-18": "--t-18",
+        "--t-22": "--t-22",
+        "--t-28": "--t-28",
+        "--t-36": "--t-36",
+        "--tsw-heading": "--fg",
+        "--tsw-focus": "--accent",
+        "--tsw-chip-bg": "--bg-3",
+        "--tsw-chip-fg": "--fg-2",
+        "--tsw-backdrop": "--glass",
+        "--tsw-mono": "--mono",
+        "--tsw-sans": "--font",
+        "--tsw-bar-bg": "--bg-2",
+        "--tsw-bar-border": "--line",
+        "--tsw-bar-fg": "--fg-2",
+        "--tsw-bar-fg-hover": "--fg",
+        "--tsw-bar-panel-border": "--line-2",
+        "--tsw-bar-hover-bg": "--bg-3",
+        "--tsw-bar-focus": "--accent",
+        "--tsw-bg-alt": "--bg-3",
+        "--tsw-btn-fg": "--bg-2",
+        "--tsw-link-hover": "--signal",
+        "--tsw-red-text": "--red"
+      }
+    }
+  },
+  "notUsed": [
+    "--grey",
+    "--hi",
+    "--shadow",
+    "--stage-bg",
+    "--stage-fg",
+    "--stage-muted",
+    "--stage-grid",
+    "--stage-link",
+    "--stage-link-hover",
+    "--k-campaign"
+  ],
+  "exceptions": [
+    {
+      "token": "--tsw-border-strong",
+      "theme": "dark",
+      "value": "#5c5c8e",
+      "reason": "WCAG 1.4.11 3:1 control border; the untuned --line-2 value is kept as --tsw-bar-panel-border"
+    },
+    {
+      "token": "--tsw-border-strong",
+      "theme": "light",
+      "value": "#8f88b2",
+      "reason": "WCAG 1.4.11 3:1 control border; the untuned --line-2 value is kept as --tsw-bar-panel-border"
+    },
+    {
+      "token": "--tsw-amber-text",
+      "theme": "light",
+      "value": "#935d08",
+      "reason": "darker amber meets AA as severity text on the light surface"
+    },
+    {
+      "token": "--tsw-red-text",
+      "theme": "light",
+      "value": "#be382b",
+      "reason": "darker red meets AA as severity text on the light surface"
+    }
+  ]
+}
