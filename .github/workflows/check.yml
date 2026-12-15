@@ -85,6 +85,12 @@ jobs:
         run: python -I tests/check_font_size.py
       - name: Theme tokens, every size a --t-* step and every colour a token
         run: python -I tests/check_style_tokens.py
+      - name: Token values match the platform canonical set (consumer parity)
+        # Vendored from the platform's reference build: tools/tokens.css is the canonical
+        # tokens.css pinned by sha256, tools/check-tokens.mjs is the reference build's script
+        # unchanged. The map in tools/token-map.json ties the Hub's --tsw-* names back to the
+        # canonical tokens per theme. A non-zero exit fails the job.
+        run: node tools/check-tokens.mjs --consumer tools/token-map.json
       - name: Em-dash lint outside reports/
         run: python -I tests/check_em_dash.py
       - name: Platform menu copy is valid ASCII with the agreed shape

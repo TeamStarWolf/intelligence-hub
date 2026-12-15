@@ -7,3 +7,7 @@ tests/fixtures/patch-tuesday/** -text
 tests/fixtures/status/documents/** -text
 # The platform bar's menu copy stays byte-identical to the published canonical file.
 site/platform-nav.json -text
+# The vendored canonical tokens.css is pinned by sha256; a CRLF checkout would fail the pin.
+# The vendored check-tokens.mjs is byte-for-byte the platform reference build's script.
+tools/tokens.css text eol=lf
+tools/check-tokens.mjs text eol=lf
