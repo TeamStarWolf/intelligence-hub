@@ -8,7 +8,14 @@
   "siteThemes": {
     "dark": {
       "selectors": [
+        ":root",
+        ":root[data-theme=\"dark\"]"
+      ],
+      "systemSelectors": [
         ":root"
+      ],
+      "mediaSelectors": [
+        ":root:not([data-theme=\"light\"])"
       ],
       "map": {
         "--tsw-bg": "--bg",
