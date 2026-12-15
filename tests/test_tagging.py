@@ -172,35 +172,39 @@ class FieldTest(unittest.TestCase):
             self.assertEqual(item["path"][0], "CWE-79")
             self.assertTrue(item["tactics"])
 
-    def test_vendor_field_product_match_is_scoped_to_the_product(self):
-        # A structured (vendor, product) pair tags a product named only in the vendor field
-        # when that product has a parent vendor (a product line). A product that is its own
-        # vendor -- an operating system or project named like its maker, such as OpenBSD --
-        # is tagged only when the match reaches into the product field, so "OpenBSD" as the
-        # vendor of OpenSSH no longer tags the operating system. (Replaces the OpenBSD stop,
-        # which was removed from config/vocab/matching.json.)
-        self.assertIn("product:openbsd", VOCAB.entities)  # the pinned vocabulary carries the entity
-        self.assertIsNone(VOCAB.entities["product:openbsd"].get("vendor"))  # OpenBSD is its own vendor
-        self.assertIn(VOCAB.entities["product:citrix-netscaler"].get("vendor"), VOCAB.entities)  # a product line
+    def test_portable_vendor_rule_scopes_only_listed_names(self):
+        # OpenBSD is on the portable-vendor list in config/vocab/matching.json: a vocabulary
+        # product that is also a CVE-record vendor of software (OpenSSH, OpenSMTPD) that runs on
+        # other systems. For a listed name, (1) a structured match wholly in the vendor field
+        # does not tag the product, and (2) a title match is dropped when a CVE record on the
+        # row names it as the vendor of a product the record does not call by that name. An
+        # unlisted name such as Ubuntu keeps its vendor-field tag (general behaviour).
+        self.assertIn("product:openbsd", tagging.build_context(VOCAB, REGISTRY, {}, {}).portable_vendors)
+        self.assertNotIn("product:ubuntu", tagging.build_context(VOCAB, REGISTRY, {}, {}).portable_vendors)
         syn = {"dateAdded": "2026-11-01", "dueDate": "2026-11-22", "knownRansomwareCampaignUse": "Unknown",
                "cwes": [], "vulnerabilityName": "Synthetic", "shortDescription": "Synthetic"}
         catalog = {"vulnerabilities": [
             {"cveID": "CVE-2026-90006", "vendorProject": "OpenBSD", "product": "OpenSSH", **syn},
             {"cveID": "CVE-2026-90007", "vendorProject": "OpenBSD", "product": "OpenBSD", **syn},
-            {"cveID": "CVE-2026-90008", "vendorProject": "Citrix NetScaler", "product": "Console", **syn}]}
+            {"cveID": "CVE-2026-90008", "vendorProject": "Ubuntu", "product": "linux kernel", **syn}]}
         ctx = tagging.build_context(VOCAB, REGISTRY, catalog, {})
-        # Vendor-field-only match of a product that is its own vendor: dropped.
+        # (half 1) listed name wholly in the vendor field, no title mention: dropped.
         openssh = tag_row(row("An OpenSSH advisory", cves=["CVE-2026-90006"]), ctx)
         self.assertNotIn("product:openbsd", values(openssh, "product"))
-        # The same product named in the product field: kept.
-        openbsd = tag_row(row("A kernel advisory", cves=["CVE-2026-90007"]), ctx)
-        self.assertIn("product:openbsd", values(openbsd, "product"))
-        # Vendor-field match of a product line (parent vendor Citrix): kept.
-        citrix = tag_row(row("A Citrix advisory", cves=["CVE-2026-90008"]), ctx)
-        self.assertIn("product:citrix-netscaler", values(citrix, "product"))
-        # The OpenBSD stop is gone, so an advisory that names OpenBSD in its title tags it.
-        titled = tag_row(row("OpenBSD security advisory"), ctx)
-        self.assertIn("product:openbsd", values(titled, "product"))
+        # listed name reaching the product field: kept.
+        product_field = tag_row(row("A kernel advisory", cves=["CVE-2026-90007"]), ctx)
+        self.assertIn("product:openbsd", values(product_field, "product"))
+        # an unlisted name wholly in the vendor field: still tagged.
+        ubuntu = tag_row(row("A kernel advisory", cves=["CVE-2026-90008"]), ctx)
+        self.assertIn("product:ubuntu", values(ubuntu, "product"))
+        # (half 2) the stop is gone, so a title naming the listed name tags it when nothing
+        # disqualifies it (an advisory about OpenBSD itself).
+        about_os = tag_row(row("OpenBSD kernel buffer overflow in the IPv6 stack"), ctx)
+        self.assertIn("product:openbsd", values(about_os, "product"))
+        # but the title match is dropped when a CVE record on the row names OpenBSD as the
+        # vendor of a product it does not call OpenBSD (OpenBSD OpenSSH, CVE-2026-90006).
+        title_pkg = tag_row(row("OpenBSD OpenSSH status-code vulnerability", cves=["CVE-2026-90006"]), ctx)
+        self.assertNotIn("product:openbsd", values(title_pkg, "product"))
 
     def test_revoked_techniques_move_to_their_successor(self):
         revoked = next(old for old, new in VOCAB.superseded.items() if new and new in VOCAB.tactics)

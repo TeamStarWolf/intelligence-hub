@@ -22,6 +22,12 @@
       "reason": "browser name and ordinary word"
     }
   ],
+  "portable_vendors": [
+    {
+      "alias": "OpenBSD",
+      "reason": "OpenBSD is the CVE-record vendor for OpenSSH and OpenSMTPD, which run on other operating systems. A structured match only in the vendor field, and a title match on a row whose CVE record names OpenBSD as the vendor of a product the record does not call OpenBSD, name the platform and not the affected product. The structured match is scoped to the product field and the title match is dropped for such a row."
+    }
+  ],
   "actor_malware": {
     "rule": "When one name resolves to both an actor and a malware entity, the actor is tagged and the malware is tagged only when one of malware_words is in the headline. Names listed in both are tagged as both.",
     "malware_words": [

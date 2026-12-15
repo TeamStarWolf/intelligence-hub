@@ -72,6 +72,12 @@ class Context:
             if item["id"] in self.vocab.entities:
                 self.weak.add(item["alias"], item["id"])
                 self.context_words.setdefault(tokens(item["alias"]), {}).setdefault(item["id"], {word.casefold() for word in item["words"]})
+        # Product ids named by a portable-vendor alias (a vocabulary product that is also a
+        # CVE-record vendor of software that runs elsewhere): their vendor-field matches are
+        # scoped to the product field in fields._structured_products.
+        self.portable_vendors = {ident for item in rules.get("portable_vendors", [])
+                                 for ident, entity in self.vocab.entities.items()
+                                 if ident.startswith("product:") and item["alias"] in entity.get("match", [])}
 
     def find(self, text):
         """[(phrase, ids, weak)]: strong matches, then context-confirmed weak ones that overlap no strong match."""

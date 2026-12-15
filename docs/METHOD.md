@@ -45,12 +45,14 @@ its method and confidence. The exports carry the same fields.
   Application Platform 8.1 for RHEL 8" tags Red Hat Enterprise Linux, because the product text
   names that platform. The tag records what the record lists as affected; it does not rank the
   platform against the application.
-- A product that is its own vendor, an operating system or project named like its maker such as
-  OpenBSD, Debian, Ubuntu or Fedora, is tagged from this path only when the match reaches into
-  the product field. The record's vendor field alone does not tag it, so a CVE filed as vendor
-  `OpenBSD`, product `OpenSSH` does not tag the OpenBSD operating system. A product with a parent
-  vendor, a product line such as Citrix NetScaler or Android, is still tagged when the vendor
-  field names it.
+- A short portable-vendor list in `config/vocab/matching.json` names products that are also a
+  CVE-record vendor of software that runs on other systems (OpenBSD today, the record vendor of
+  OpenSSH and OpenSMTPD). For a listed name, a match that lies wholly in the vendor field does
+  not tag the product, and a headline match is dropped when a CVE record on the row names the
+  product as the vendor of something the record does not call by that name. So a record filed as
+  vendor `OpenBSD`, product `OpenSSH`, and a headline "OpenBSD OpenSSH ..." for that record, do
+  not tag the OpenBSD operating system, while an advisory about OpenBSD itself still does. Every
+  other product, Ubuntu and Debian included, keeps the behaviour above.
 - An ATT&CK technique on a row comes only from the row's CWEs through CAPEC. Many common CWEs
   reach no technique, and a technique reached this way is taxonomy, not observed behaviour.
 - A region tag carries a role: `publisher` (the source's country) or `mentioned` (a country named
