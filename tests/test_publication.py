@@ -152,6 +152,15 @@ class BoundTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "JSON array exceeds archive bounds"):
             archive.tree({"articles": [], "other": rows}, articles=collect.MAX_FEED_ROWS, nodes=archive.FEED_MAX_NODES)
 
+    def test_the_briefs_node_ceiling_follows_the_briefs_byte_bound(self):
+        self.assertEqual(archive.BRIEFS_MAX_NODES, collect.BRIEFS_MAX_BYTES // 4)
+        self.assertGreater(archive.BRIEFS_MAX_NODES, archive.MAX_NODES)
+        # A briefs map past the generic MAX_NODES cap but well within the briefs byte bound.
+        briefs = {"CVE-2026-%05d" % number: {"x": list(range(100))} for number in range(5000)}
+        with self.assertRaisesRegex(ValueError, "JSON structure exceeds archive bounds"):
+            archive.tree(briefs)
+        archive.tree(briefs, nodes=archive.BRIEFS_MAX_NODES)
+
     def test_crossing_the_row_ceiling_fails_with_a_clear_message(self):
         workspace = Workspace()
         try:
@@ -319,6 +328,27 @@ class BriefsFileTest(unittest.TestCase):
     def test_index_is_derived_in_cve_order(self):
         self.assertEqual(self.feed["brief_index"], brief_index(self.briefs["briefs"]))
         self.assertEqual(list(self.feed["brief_index"]["rows"]), sorted(self.briefs["briefs"]))
+
+    def test_validate_snapshot_holds_the_briefs_to_the_briefs_node_ceiling(self):
+        def nodes(value):
+            children = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+            return 1 + sum(nodes(child) for child in children)
+        joined = self.joined()
+        count = nodes(joined["mitigations"])
+        self.assertLess(count, archive.MAX_NODES)
+        with mock.patch.object(archive, "BRIEFS_MAX_NODES", count):
+            validate_snapshot(joined)
+        with mock.patch.object(archive, "BRIEFS_MAX_NODES", count - 1):
+            with self.assertRaisesRegex(ValueError, "JSON structure exceeds archive bounds"):
+                validate_snapshot(joined)
+
+    def test_validate_snapshot_holds_the_briefs_to_the_briefs_byte_bound(self):
+        joined = self.joined()
+        with mock.patch.object(archive, "BRIEFS_MAX_BYTES", len(self.briefs_raw)):
+            validate_snapshot(joined)
+        with mock.patch.object(archive, "BRIEFS_MAX_BYTES", len(self.briefs_raw) - 1):
+            with self.assertRaisesRegex(ValueError, "The briefs file exceeds its byte bound"):
+                validate_snapshot(joined)
 
 
 class ResumeTest(unittest.TestCase):

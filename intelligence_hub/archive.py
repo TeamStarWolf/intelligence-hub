@@ -39,6 +39,10 @@ MAX_ARRAY = 15000
 MAX_NODES = 500000
 # A schema 7 feed may hold up to MAX_FEED_ROWS articles; live rows have 16 to 56 nodes.
 FEED_MAX_NODES = FEED_MAX_BYTES // 4
+# The briefs file is governed by its own byte bound; its node ceiling is derived from that
+# bound the same way FEED_MAX_NODES is. The deployed briefs average about 36 bytes a node
+# (18,183,898 bytes over 499,165 nodes on 2026-12-17), so the byte bound binds first.
+BRIEFS_MAX_NODES = BRIEFS_MAX_BYTES // 4
 APPLICATION_ID = 0x49484152
 DIGEST = re.compile(r"[a-f0-9]{64}")
 CVE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,8}")
@@ -206,7 +210,7 @@ def validate_snapshot(value):
         require(not isinstance(feed.get("articles"), list) or len(feed["articles"]) <= MAX_FEED_ROWS, rows_over_message(len(feed.get("articles") or ())))
         tree(feed, articles=MAX_FEED_ROWS, nodes=FEED_MAX_NODES)
         if joined:
-            tree(value["mitigations"])
+            tree(value["mitigations"], nodes=BRIEFS_MAX_NODES)
         require(len(public_bytes(feed)) <= FEED_MAX_BYTES, "The feed file exceeds its byte bound.")
     else:
         tree(value)
