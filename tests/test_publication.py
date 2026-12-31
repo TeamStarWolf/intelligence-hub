@@ -152,6 +152,15 @@ class BoundTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "JSON array exceeds archive bounds"):
             archive.tree({"articles": [], "other": rows}, articles=collect.MAX_FEED_ROWS, nodes=archive.FEED_MAX_NODES)
 
+    def test_the_briefs_node_ceiling_follows_the_briefs_byte_bound(self):
+        self.assertEqual(archive.BRIEFS_MAX_NODES, collect.BRIEFS_MAX_BYTES // 4)
+        self.assertGreater(archive.BRIEFS_MAX_NODES, archive.MAX_NODES)
+        # A briefs map past the generic MAX_NODES cap but well within the briefs byte bound.
+        briefs = {"CVE-2026-%05d" % number: {"x": list(range(100))} for number in range(5000)}
+        with self.assertRaisesRegex(ValueError, "JSON structure exceeds archive bounds"):
+            archive.tree(briefs)
+        archive.tree(briefs, nodes=archive.BRIEFS_MAX_NODES)
+
     def test_crossing_the_row_ceiling_fails_with_a_clear_message(self):
         workspace = Workspace()
         try:
